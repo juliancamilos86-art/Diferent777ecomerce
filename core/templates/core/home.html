@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ site_name }} · Ropa con actitud{% endblock %}
+
+{% block content %}
+
+{% if not config or config.anuncio_activo %}
+<div class="announce">{{ config.anuncio_texto|default:"Envíos a todo el país · Paga en cuotas con Addi y Sistecrédito" }}</div>
+{% endif %}
+
+<!-- HERO -->
+{% if banners %}
+<section class="hero-slider position-relative">
+    <div id="bannerCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+        {% if banners|length > 1 %}
+        <div class="carousel-indicators">
+            {% for banner in banners %}
+            <button type="button" data-bs-target="#bannerCarousel" data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}" aria-label="Diapositiva {{ forloop.counter }}"></button>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="carousel-inner">
+            {% for banner in banners %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <div class="hero" style="background-image: linear-gradient(90deg, rgba(7,7,11,.88), rgba(7,7,11,.35)), url('{{ banner.image.url }}');">
+                    <div class="container hero__inner">
+                        {% if banner.subtitle %}<span class="hero-tag">OFERTA</span>{% endif %}
+                        <h1>{{ banner.title }}</h1>
+                        {% if banner.subtitle %}<p class="lead mb-4">{{ banner.subtitle }}</p>{% endif %}
+                        <a href="{% if banner.link_url %}{{ banner.link_url }}{% else %}{% url 'catalog:category_list' %}{% endif %}" class="btn btn-accent btn-lg px-5 rounded-pill">{% if banner.link_url %}Más información{% else %}{{ config.hero_boton_texto|default:"Ver Catálogo" }}{% endif %}</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if banners|length > 1 %}
+        <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+        <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+        {% endif %}
+    </div>
+</section>
+{% else %}
+<section class="hero hero--fallback">
+    <div class="container hero__inner">
+        <span class="hero-tag">NUEVA COLECCIÓN</span>
+        <h1>{{ config.hero_titulo|default:"Viste diferente. Viste 777." }}</h1>
+        <p class="lead mb-4">{{ config.hero_subtitulo|default:"Camisetas, hoodies, pantalones y accesorios con diseños que no vas a ver en cualquier parte." }}</p>
+        <a href="{{ config.hero_boton_url|default:'/catalogo/' }}" class="btn btn-accent btn-lg px-5 rounded-pill">{{ config.hero_boton_texto|default:"Ver Catálogo" }}</a>
+    </div>
+</section>
+{% endif %}
+
+<!-- BENEFICIOS -->
+<section class="benefits">
+    <div class="container">
+        <div class="row text-center g-2">
+            <div class="col-md-4"><span>{{ config.beneficio_1|default:"DISEÑOS DIFERENTES" }}</span></div>
+            <div class="col-md-4"><span>{{ config.beneficio_2|default:"CALIDAD EN CADA PRENDA" }}</span></div>
+            <div class="col-md-4"><span>{{ config.beneficio_3|default:"ENVÍOS A TODO EL PAÍS" }}</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- CONFIANZA + MEDIOS DE PAGO -->
+<section class="proof">
+    <div class="container text-center">
+        <p class="proof-text">{{ config.stats_texto|default:"Ropa con diseño propio, cambios por talla y financiación para toda Colombia" }}</p>
+        <p class="text-uppercase small fw-semibold text-muted mb-3">Medios de pago</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <span class="chip" style="color:#FF6600;">Addi</span>
+            <span class="chip" style="color:#004D9F;">Sistecrédito</span>
+            <span class="chip">Tarjeta crédito / débito</span>
+            <span class="chip">PSE</span>
+            <span class="chip">Pago con asesor</span>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIAS -->
+<section class="container section">
+    <div class="text-center mb-5">
+        <h2 class="section-title title-rgb">{{ config.categorias_titulo|default:"Nuestras Categorías" }}</h2>
+        <p class="text-muted">{{ config.categorias_subtitulo|default:"Explora cada línea y encuentra tu próximo outfit." }}</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+        {% for category in categories %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <a href="{{ category.get_absolute_url }}" class="cat-card">
+                <div class="cat-card__media">
+                    {% if category.icon %}<img src="{{ category.icon.url }}" alt="{{ category.name }}" loading="lazy">{% else %}<i class="bi bi-grid"></i>{% endif %}
+                </div>
+                <div class="cat-card__body">
+                    <h3 class="cat-card__name">{{ category.name }}</h3>
+                    <span class="link-accent">Ver colección →</span>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        <p class="text-center text-muted">Pronto publicaremos nuestras categorías.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- OFERTAS -->
+{% if offers %}
+<section class="band section">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
+            <div>
+                <h2 class="section-title title-rgb">{{ config.ofertas_titulo|default:"Ofertas Especiales" }}</h2>
+                <p class="text-muted mb-0">{{ config.ofertas_subtitulo|default:"Aprovecha nuestros descuentos por tiempo limitado." }}</p>
+            </div>
+            {% if countdown_promo %}
+            <div class="countdown" data-end="{{ countdown_promo.ends_at|date:'c' }}">
+                <small class="d-block text-uppercase fw-semibold mb-1">{{ countdown_promo.name }} termina en</small>
+                <div class="d-flex gap-3 justify-content-center">
+                    <div><b data-u="d">00</b><span>días</span></div>
+                    <div><b data-u="h">00</b><span>hrs</span></div>
+                    <div><b data-u="m">00</b><span>min</span></div>
+                    <div><b data-u="s">00</b><span>seg</span></div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <div class="row g-3 g-lg-4">
+            {% for product in offers %}{% include "core/includes/home_product_card.html" %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- BANNERS PROMOCIONALES -->
+<section class="container section">
+    <div class="row g-4">
+        {% for b in promos %}
+        <div class="col-lg-6">
+            <div class="promo{% if b.imagen_url %} has-img{% endif %}"{% if b.imagen_url %} style="--promo-img: url('{{ b.imagen_url }}');"{% endif %}>
+                <div>
+                    <h3 class="mb-2">{{ b.titulo }}</h3>
+                    {% if b.texto %}<p class="mb-4" style="max-width:420px;">{{ b.texto }}</p>{% endif %}
+                    <a href="{{ b.boton_url }}" class="btn btn-accent rounded-pill px-4">{{ b.boton_texto }}</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- NUEVOS -->
+{% if nuevos %}
+<section class="band section">
+    <div class="container">
+        <div class="mb-5">
+            <h2 class="section-title title-rgb">{{ config.nuevos_titulo|default:"Recién llegados" }}</h2>
+            <p class="text-muted mb-0">{{ config.nuevos_subtitulo|default:"Las últimas prendas de nuestro catálogo." }}</p>
+        </div>
+        <div class="row g-3 g-lg-4">
+            {% for product in nuevos %}{% include "core/includes/home_product_card.html" %}{% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'catalog:product_search' %}" class="btn btn-ghost rounded-pill px-5">Ver todas las prendas</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- TEXTO DESTACADO / COMUNIDAD -->
+{% if config.testimonio_texto or not config %}
+<section class="quote">
+    <div class="container text-center">
+        <blockquote>“{{ config.testimonio_texto|default:"Cada prenda se elige pensando en ti: diseño actual, buen precio y acompañamiento hasta la entrega." }}”</blockquote>
+        <cite>{{ config.testimonio_autor|default:site_name }}</cite>
+        {% if config.testimonio_dato %}<p class="text-muted mt-2 mb-0">{{ config.testimonio_dato }}</p>{% endif %}
+    </div>
+</section>
+{% endif %}
+
+<!-- INSPIRACION -->
+{% if inspiracion %}
+<section class="container section">
+    <div class="text-center mb-5">
+        <h2 class="section-title title-rgb">{{ config.inspiracion_titulo|default:"Inspírate" }}</h2>
+        <p class="text-muted">{{ config.inspiracion_texto }}</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+        {% for img in inspiracion %}
+        <div class="col-md-4">
+            <div class="inspire" data-src="{{ img.url }}" role="button" tabindex="0" aria-label="Ampliar imagen {{ forloop.counter }}">
+                <img src="{{ img.url }}" alt="Inspiración {{ forloop.counter }}" loading="lazy">
+                <div class="inspire__overlay"><i class="bi bi-zoom-in"></i></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<div id="lightbox" class="lightbox" role="dialog" aria-label="Imagen ampliada">
+    <button class="lightbox__close" type="button" aria-label="Cerrar">&times;</button>
+    <img src="" alt="Imagen ampliada">
+</div>
+
+<!-- GUIAS -->
+<section class="container section">
+    <div class="text-center mb-5">
+        <h2 class="section-title title-rgb">{{ config.guias_titulo|default:"Ideas para armar tu outfit" }}</h2>
+    </div>
+    <div class="row g-4">
+        {% for g in guias %}
+        <div class="col-md-4">
+            <a href="{{ g.enlace_url }}" class="guia{% if g.imagen_url %} has-img{% endif %} d-flex"{% if g.imagen_url %} style="--guia-img: url('{{ g.imagen_url }}');"{% endif %}>
+                {% if g.etiqueta %}<small>{{ g.etiqueta }}</small>{% endif %}
+                <h3 class="mb-2">{{ g.titulo }}</h3>
+                <span class="link-accent">{{ g.enlace_texto }}</span>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ALTO VOLUMEN -->
+<section class="bulk">
+    <div class="container text-center">
+        <h2 class="mb-3">{{ config.mayorista_titulo|default:"¿Compras al por mayor o para tu equipo?" }}</h2>
+        <p class="text-muted mx-auto mb-4" style="max-width:640px;">{{ config.mayorista_texto|default:"Uniformes, eventos y reventa: te cotizamos por volumen con entrega programada." }}</p>
+        {% if site_whatsapp_number %}
+        <a href="https://wa.me/{{ site_whatsapp_number }}?text=Hola%2C%20quiero%20cotizar%20una%20compra%20por%20volumen" target="_blank" rel="noopener" class="btn btn-accent btn-lg px-5 rounded-pill">{{ config.mayorista_boton|default:"Cotizar por WhatsApp" }}</a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- LLAMADO FINAL -->
+<section class="cta-final">
+    <div class="container">
+        <h2 class="mb-2">{{ config.cta_titulo|default:"Renueva tu clóset hoy" }}</h2>
+        <p class="mb-4">{{ config.cta_texto|default:"Escríbenos y un asesor te ayuda a elegir tu talla y tu estilo, con envío a todo el país." }}</p>
+        <a href="{% url 'catalog:category_list' %}" class="btn btn-lg px-5 rounded-pill">Ver catálogo</a>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/home.js' %}" defer></script>{% endblock %}

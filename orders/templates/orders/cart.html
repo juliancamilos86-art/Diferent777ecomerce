@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Tu carrito - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1 class="section-title title-rgb text-center mb-5">Tu carrito</h1>
+
+    {% if cart|length == 0 %}
+        <div class="text-center py-5">
+            <p class="fs-5 text-muted">Tu carrito está vacío.</p>
+            <a href="{% url 'catalog:category_list' %}" class="btn btn-accent btn-lg mt-3 rounded-pill px-5">Ver catálogo</a>
+        </div>
+    {% else %}
+        <div class="panel overflow-hidden mb-4">
+            <div class="table-responsive">
+                <table class="table cart-table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th class="py-3 px-4">Prenda</th>
+                            <th class="py-3">Color</th>
+                            <th class="py-3">Talla</th>
+                            <th class="py-3 text-center">Cantidad</th>
+                            <th class="py-3 text-end">Subtotal</th>
+                            <th class="py-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart %}
+                        <tr>
+                            <td class="py-3 px-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if item.color %}<img class="cart-thumb" src="{{ item.color.image.url }}" alt="" loading="lazy">{% endif %}
+                                    <a href="{{ item.product.get_absolute_url }}" class="fw-semibold">{{ item.product.name }}</a>
+                                </div>
+                            </td>
+                            <td class="py-3">{{ item.color.name|default:"-" }}</td>
+                            <td class="py-3">{{ item.size.name|default:"-" }}</td>
+                            <td class="py-3 text-center">{{ item.quantity }}</td>
+                            <td class="py-3 text-end fw-bold">{{ item.subtotal|cop }}</td>
+                            <td class="py-3 text-end pe-4">
+                                <form action="{% url 'orders:remove_from_cart' item.key %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Quitar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row justify-content-end">
+            <div class="col-md-7 col-lg-5">
+                <div class="panel p-4">
+                    <h4 class="mb-3">Resumen de compra</h4>
+                    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Subtotal</span><span class="fw-semibold">{{ cart.get_total|cop }}</span></div>
+                    <div class="d-flex justify-content-between mb-3"><span class="text-muted">Envío</span><span class="fw-semibold" style="color:var(--success);">Calculado en el pago</span></div>
+                    <hr style="border-color:var(--line);opacity:1;">
+                    <div class="d-flex justify-content-between mb-4"><span class="fs-5 fw-bold">Total</span><span class="fs-4 fw-bold">{{ cart.get_total|cop }}</span></div>
+
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'orders:checkout' %}" class="btn btn-accent btn-lg w-100 mb-3">Continuar a pago</a>
+                        <p class="text-center text-muted small mb-2">Paga con tarjeta, PSE o financiado:</p>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <span class="chip" style="color:#FF6600;">Addi</span>
+                            <span class="chip" style="color:#004D9F;">Sistecrédito</span>
+                        </div>
+                        <p class="text-center text-muted small mt-2 mb-0">Eliges el método en el paso final.</p>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}" class="btn btn-accent btn-lg w-100">Iniciar sesión para pagar</a>
+                        <p class="text-center text-muted small mt-3 mb-0">Necesitas una cuenta para completar la compra. <a href="{% url 'accounts:signup' %}" class="link-accent">Crear cuenta</a></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

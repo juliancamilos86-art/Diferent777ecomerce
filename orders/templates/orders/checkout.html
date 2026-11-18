@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Finalizar compra - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <div class="text-center mb-5">
+        <h1 class="section-title title-rgb">Finalizar compra</h1>
+        <p class="text-muted">Comprando como <strong class="text-white">{{ user.username }}</strong></p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <form method="post" class="panel p-4 p-md-5">
+                {% csrf_token %}
+
+                <h4 class="mb-4"><i class="bi bi-box-seam me-2" style="color:var(--accent);"></i>Datos de envío</h4>
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="customer_name">Nombre completo</label>
+                        <input id="customer_name" type="text" name="customer_name" value="{{ post.customer_name|default:user.get_full_name|default:user.username }}" class="form-control form-control-lg" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="customer_phone">Teléfono (WhatsApp)</label>
+                        <input id="customer_phone" type="tel" name="customer_phone" value="{{ post.customer_phone }}" class="form-control form-control-lg" placeholder="Ej: 3001234567" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="customer_email">Correo electrónico</label>
+                        <input id="customer_email" type="email" name="customer_email" value="{{ post.customer_email|default:user.email }}" class="form-control form-control-lg">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="address">Dirección de entrega</label>
+                        <input id="address" type="text" name="address" value="{{ post.address }}" class="form-control form-control-lg" placeholder="Calle, número, barrio, ciudad" required>
+                    </div>
+                </div>
+
+                <h4 class="mb-3"><i class="bi bi-credit-card me-2" style="color:var(--accent);"></i>Método de pago</h4>
+                <div class="d-grid gap-2 mb-4">
+                    <label class="payment-option d-flex align-items-center gap-3">
+                        <input type="radio" name="payment_method" value="WOMPI" required class="form-check-input mt-0"{% if post.payment_method == "WOMPI" %} checked{% endif %}>
+                        <span class="fw-semibold">Wompi (Tarjeta / PSE)</span>
+                    </label>
+                    <label class="payment-option d-flex align-items-center gap-3">
+                        <input type="radio" name="payment_method" value="ADDI" class="form-check-input mt-0"{% if post.payment_method == "ADDI" %} checked{% endif %}>
+                        <span class="fw-bold fs-5" style="color:#FF6600;">Addi</span><span class="text-muted">· Paga en cuotas</span>
+                    </label>
+                    <label class="payment-option d-flex align-items-center gap-3">
+                        <input type="radio" name="payment_method" value="SISTECREDITO" class="form-check-input mt-0"{% if post.payment_method == "SISTECREDITO" %} checked{% endif %}>
+                        <span class="fw-bold fs-5" style="color:#4d9bff;">Sistecrédito</span><span class="text-muted">· Financia tu compra</span>
+                    </label>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-3" style="background:var(--surface-2);">
+                    <span class="fs-5 fw-bold">Total a pagar</span>
+                    <span class="fs-4 fw-bold">{{ cart.get_total|cop }}</span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" name="accept_terms" id="accept_terms" required>
+                    <label class="form-check-label small text-muted" for="accept_terms">
+                        Acepto los términos de compra y autorizo el tratamiento de mis datos personales
+                        conforme a la política de privacidad{% for p in paginas_footer %}{% if forloop.first %} (<a href="{{ p.get_absolute_url }}" target="_blank" class="link-accent">ver políticas</a>){% endif %}{% endfor %}.
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-accent btn-lg w-100 py-3">Confirmar pedido</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

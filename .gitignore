@@ -1,0 +1,33 @@
+# Entorno y secretos
+.env
+*.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Django
+db.sqlite3
+staticfiles/
+media/
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+venv/
+.env
+# Agregado 2026-11-07
+*.bak
+_backup_*/
+ANALISIS_*.txt
+_diag_tmp.py
+PARA_CLAUDE_*.txt
+PARTE_*.txt
+ANALISIS_*.txt
+
+# Archivos de sesion local
+.env.local

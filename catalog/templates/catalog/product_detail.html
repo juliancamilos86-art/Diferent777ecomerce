@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} - {{ site_name }}{% endblock %}
+{% block meta_description %}{{ product.name }} · {{ product.description|truncatechars:150 }}{% endblock %}
+{% block og_title %}{{ product.name }} - {{ site_name }}{% endblock %}
+{% block og_image %}{% if default_color %}<meta property="og:image" content="{{ default_color.image.url }}">{% endif %}{% endblock %}
+
+{% block content %}
+<section class="container section pd" data-product-app>
+
+    <!-- GALERIA -->
+    <div>
+        {% if default_color %}
+        <img data-product-image src="{{ default_color.image.url }}" alt="{{ product.name }} - {{ default_color.name }}" class="pd__main">
+        <div class="pd__thumbs" data-thumbs></div>
+        {% else %}
+        <div class="pd__main d-flex align-items-center justify-content-center text-muted"><i class="bi bi-image fs-1"></i></div>
+        {% endif %}
+    </div>
+
+    <!-- INFO -->
+    <div>
+        <p class="pd__cat"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></p>
+        <h1>{{ product.name }}</h1>
+        {% if product.average_rating %}<p class="mb-1"><span class="review-card__stars">★</span> {{ product.average_rating }} <span class="text-muted small">({{ product.approved_reviews.count }} reseñas)</span></p>{% endif %}
+
+        <div class="pd__price">
+            {% if product.has_discount %}
+                <span class="price--old">{{ product.price|cop }}</span>
+                <span class="price--offer">{{ product.current_price|cop }}</span>
+                <span class="hero-tag ms-2 align-middle" style="font-size:.7rem;margin:0;">-{{ product.discount_percent }}%</span>
+            {% else %}
+                {{ product.price|cop }}
+            {% endif %}
+        </div>
+
+        {% if product.description %}<p class="pd__desc mb-4">{{ product.description }}</p>{% endif %}
+
+        <form action="{% url 'orders:add_to_cart' product.id %}" method="post" class="buy-box">
+            {% csrf_token %}
+
+            {% if colores %}
+            <div>
+                <div class="opt-label"><span>Color: <strong data-selected-color-name>{{ default_color.name }}</strong></span></div>
+                <div class="color-swatches" role="radiogroup" aria-label="Selecciona un color">
+                    {% for color in colores %}
+                    <button type="button"
+                            class="color-swatch {% if color == default_color %}color-swatch--active{% endif %}"
+                            style="--swatch-color: {{ color.hex_code }};"
+                            data-color-id="{{ color.id }}" data-color-name="{{ color.name }}" data-color-image="{{ color.image.url }}"
+                            role="radio" aria-checked="{% if color == default_color %}true{% else %}false{% endif %}"
+                            aria-label="Color {{ color.name }}"></button>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="color_id" data-selected-color-input value="{{ default_color.id }}">
+            </div>
+            {% endif %}
+
+            {% if tallas %}
+            <div>
+                <div class="opt-label">
+                    <span>Talla</span>
+                    {% if config.guia_tallas %}<a href="#" data-size-guide><i class="bi bi-rulers"></i> Guía de tallas</a>{% endif %}
+                </div>
+                <div class="size-options" role="radiogroup" aria-label="Selecciona una talla">
+                    {% for t in tallas %}
+                    <span>
+                        <input type="radio" name="size_id" id="size-{{ t.id }}" value="{{ t.id }}" required{% if not t.is_available %} disabled{% endif %}>
+                        <label for="size-{{ t.id }}">{{ t.name }}</label>
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="buy-box__row">
+                <label class="d-flex flex-column fw-semibold small">
+                    Cantidad
+                    <input type="number" name="quantity" value="1" min="1" max="10" class="form-control quantity-input mt-1">
+                </label>
+                <button type="submit" class="btn btn-accent btn-lg flex-grow-1">Agregar al carrito</button>
+            </div>
+        </form>
+
+        <ul class="trust-list">
+            <li><i class="bi bi-truck"></i>Envíos a todo el país</li>
+            <li><i class="bi bi-credit-card"></i>Paga en cuotas con Addi o Sistecrédito</li>
+            <li><i class="bi bi-arrow-repeat"></i>Cambios por talla según nuestras políticas</li>
+        </ul>
+    </div>
+</section>
+
+{% if default_color %}{{ galerias|json_script:"gallery-data" }}{% endif %}
+
+<!-- VISOR DE IMAGEN -->
+<div id="imageModal" class="lightbox" role="dialog" aria-label="Imagen ampliada">
+    <button class="lightbox__close" type="button" aria-label="Cerrar">&times;</button>
+    <img src="" alt="Imagen ampliada">
+</div>
+
+<!-- GUIA DE TALLAS -->
+{% if config.guia_tallas %}
+<div class="modal fade" id="sizeGuideModal" tabindex="-1" aria-labelledby="sizeGuideTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content" style="background:var(--surface);border:1px solid var(--line);">
+            <div class="modal-header" style="border-color:var(--line);">
+                <h5 class="modal-title" id="sizeGuideTitle">Guía de tallas</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body"><pre style="white-space:pre-wrap;font-family:var(--font-body);color:var(--text);margin:0;">{{ config.guia_tallas }}</pre></div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- RELACIONADOS -->
+{% if related_products %}
+<section class="container section pt-0">
+    <h2 class="section-title title-rgb mb-4">También te puede interesar</h2>
+    <div class="row g-3 g-lg-4">
+        {% for rel in related_products %}
+        <div class="col-6 col-md-3">{% include "catalog/includes/product_card.html" with product=rel %}</div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- RESEÑAS -->
+<section class="container section pt-0">
+    <h2 class="section-title title-rgb mb-4">Reseñas
+        {% if product.average_rating %}<span class="fs-5 ms-2" style="color:#ffc83d;">{{ product.average_rating }} / 5 ★ ({{ product.approved_reviews.count }})</span>{% endif %}
+    </h2>
+
+    {% if review_form %}
+    <form method="post" action="{% url 'catalog:add_review' product.slug %}" enctype="multipart/form-data" class="review-form">
+        {% csrf_token %}
+        <label class="d-block mb-3 fw-semibold">Calificación {{ review_form.rating }}</label>
+        <label class="d-block mb-3 fw-semibold">Comentario {{ review_form.comment }}</label>
+        <label class="d-block mb-3 fw-semibold">Foto (opcional) {{ review_form.image }}</label>
+        <button type="submit" class="btn btn-accent">Publicar reseña</button>
+    </form>
+    {% else %}
+    <p><a href="{% url 'accounts:login' %}?next={{ request.path }}" class="link-accent">Inicia sesión</a> o
+       <a href="{% url 'accounts:signup' %}" class="link-accent">crea una cuenta</a> para dejar tu reseña.</p>
+    {% endif %}
+
+    {% for review in product.approved_reviews %}
+    <article class="review-card">
+        <header class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <strong>{{ review.user.username }}</strong>
+            <span class="review-card__stars">{{ review.stars }}</span>
+            <time class="text-muted small">{{ review.created_at|date:"d/m/Y" }}</time>
+        </header>
+        <p class="mb-0">{{ review.comment }}</p>
+        {% if review.image %}<img src="{{ review.image.url }}" alt="Foto de la reseña" class="mt-3 rounded" style="max-height:200px;" loading="lazy">{% endif %}
+    </article>
+    {% empty %}
+    <p class="text-muted fst-italic">Este producto todavía no tiene reseñas. ¡Sé el primero en comentar!</p>
+    {% endfor %}
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/color-switch.js' %}" defer></script>{% endblock %}

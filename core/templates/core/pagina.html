@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ pagina.titulo }} - {{ site_name }}{% endblock %}
+{% block content %}
+<section class="container section">
+    <div class="text-center mb-5">
+        <h1 class="section-title title-rgb">{{ pagina.titulo }}</h1>
+    </div>
+    <article class="prose">
+        {% for p in parrafos %}<p>{{ p }}</p>{% endfor %}
+    </article>
+</section>
+{% endblock %}
