@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} - {{ site_name }}{% endblock %}
+{% block meta_description %}{{ category.name }} de {{ site_name }}. {{ category.description|truncatechars:140 }}{% endblock %}
+
+{% block content %}
+<section class="container section pt-0">
+    <header class="page-head text-center">
+        <span class="eyebrow">Colección</span>
+        <h1 class="section-title title-rgb">{{ category.name }}</h1>
+        {% if category.description %}<p class="text-muted mx-auto" style="max-width:640px;">{{ category.description }}</p>{% endif %}
+    </header>
+    {% include "catalog/includes/listing.html" %}
+</section>
+{% endblock %}

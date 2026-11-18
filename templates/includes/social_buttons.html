@@ -1,0 +1,22 @@
+{% load static %}
+{% if site_whatsapp_number or site_phone or site_instagram_url %}
+<!-- Botones flotantes de contacto -->
+<div class="social-floating-buttons">
+    {% if site_whatsapp_number %}
+    <a href="https://wa.me/{{ site_whatsapp_number }}?text={{ site_whatsapp_message|urlencode }}"
+       target="_blank" rel="noopener" class="social-btn social-btn--whatsapp" aria-label="Escríbenos por WhatsApp">
+        <img src="{% static 'img/whatsapp.svg' %}" alt="">
+    </a>
+    {% endif %}
+    {% if site_phone %}
+    <a href="tel:{{ site_phone }}" class="social-btn social-btn--phone" aria-label="Llamar">
+        <i class="bi bi-telephone-fill fs-4"></i>
+    </a>
+    {% endif %}
+    {% if site_instagram_url %}
+    <a href="{{ site_instagram_url }}" target="_blank" rel="noopener" class="social-btn social-btn--instagram" aria-label="Instagram">
+        <img src="{% static 'img/instagram.svg' %}" alt="">
+    </a>
+    {% endif %}
+</div>
+{% endif %}

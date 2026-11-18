@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section pt-0">
+    <header class="page-head text-center mb-4">
+        <span class="eyebrow">Catálogo</span>
+        <h1 class="section-title title-rgb">Nuestras categorías</h1>
+        <p class="text-muted">Explora cada línea y encuentra tu próximo outfit.</p>
+    </header>
+
+    {% if categories %}
+    <div class="row g-4 justify-content-center">
+        {% for category in categories %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <a href="{{ category.get_absolute_url }}" class="cat-card" aria-label="Ver {{ category.name }}">
+                <div class="cat-card__media">
+                    {% if category.icon %}<img src="{{ category.icon.url }}" alt="{{ category.name }}" loading="lazy" decoding="async">{% else %}<i class="bi bi-grid"></i>{% endif %}
+                </div>
+                <div class="cat-card__body">
+                    <h2 class="cat-card__name">{{ category.name }}</h2>
+                    <span class="link-accent">Ver colección →</span>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-muted py-5">Pronto publicaremos nuestras categorías.</p>
+    {% endif %}
+    <div class="text-center mt-5"><a href="{% url 'catalog:product_search' %}" class="btn btn-ghost rounded-pill px-5">Ver todas las prendas</a></div>
+</section>
+{% endblock %}

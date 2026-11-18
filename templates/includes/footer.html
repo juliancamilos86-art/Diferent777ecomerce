@@ -1,0 +1,71 @@
+<footer class="footer">
+    <div class="container">
+        <div class="text-center mb-5">
+            <p class="text-muted mb-4">Aceptamos múltiples métodos de pago y crédito para tu comodidad.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2 align-items-center">
+                <span class="chip" style="color:#FF6600;">Addi</span>
+                <span class="chip" style="color:#004D9F;">Sistecrédito</span>
+                <span class="chip">Tarjeta crédito / débito</span>
+                <span class="chip">PSE</span>
+                <span class="chip">Pago con asesor</span>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="row g-4 mb-5 mt-2">
+            <div class="col-md-4 col-lg-3">
+                <h5 class="mb-3">{{ site_name }}</h5>
+                <p class="text-muted small">{{ site_tagline }}</p>
+                <ul class="list-unstyled text-muted small mb-3">
+                    {% if site_whatsapp_number %}<li class="mb-2"><i class="bi bi-whatsapp me-2"></i>+{{ site_whatsapp_number }}</li>{% endif %}
+                    {% if config.empresa_email %}<li class="mb-2"><i class="bi bi-envelope me-2"></i>{{ config.empresa_email }}</li>{% endif %}
+                    {% if site_address %}<li class="mb-2"><i class="bi bi-geo-alt me-2"></i>{{ site_address }}</li>{% endif %}
+                    {% if config.empresa_razon_social %}<li class="mb-1">{{ config.empresa_razon_social }}</li>{% endif %}
+                    {% if config.empresa_nit %}<li>NIT {{ config.empresa_nit }}</li>{% endif %}
+                </ul>
+                <div class="social-links">
+                    {% if site_facebook_url %}<a href="{{ site_facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
+                    {% if site_instagram_url %}<a href="{{ site_instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
+                    {% if site_tiktok_url %}<a href="{{ site_tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>{% endif %}
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <h6 class="mb-3">Políticas</h6>
+                <ul class="list-unstyled">
+                    {% for p in paginas_footer %}
+                    <li class="mb-2"><a class="f-link" href="{{ p.get_absolute_url }}">{{ p.titulo }}</a></li>
+                    {% endfor %}
+                    {% if site_whatsapp_number %}
+                    <li class="mb-2"><a class="f-link" href="https://wa.me/{{ site_whatsapp_number }}?text=Hola%2C%20quiero%20radicar%20una%20PQR%20o%20consultar%20una%20garant%C3%ADa" target="_blank" rel="noopener">PQR y Garantías</a></li>
+                    {% endif %}
+                    <li class="mb-2"><a class="f-link" href="https://sic.gov.co/" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <h6 class="mb-3">Te puede interesar</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a class="f-link" href="{% url 'core:home' %}">Inicio</a></li>
+                    <li class="mb-2"><a class="f-link" href="{% url 'catalog:category_list' %}">Catálogo</a></li>
+                    <li class="mb-2"><a class="f-link" href="{% url 'catalog:product_search' %}">Todas las prendas</a></li>
+                </ul>
+            </div>
+            <div class="col-md-12 col-lg-3">
+                <h6 class="mb-3">Suscríbete a nuestro boletín</h6>
+                <p class="text-muted small">Recibe nuestras ofertas y novedades.</p>
+                <form method="post" action="{% url 'newsletter_subscribe' %}" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="email" name="email" required class="form-control form-control-sm" placeholder="Correo electrónico" aria-label="Correo electrónico">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px;">
+                    <button type="submit" class="btn btn-accent btn-sm">Suscribirme</button>
+                </form>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="text-center text-muted small mt-4">
+            &copy; {% now "Y" %} {{ site_name }}. Todos los derechos reservados.
+        </div>
+    </div>
+</footer>

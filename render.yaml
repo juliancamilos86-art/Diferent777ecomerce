@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: diferent777
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn diferent777.wsgi:application"
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: SITE_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false          # cadena de conexion de Neon (o la de Render Postgres)
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: SITE_WHATSAPP_NUMBER
+        sync: false
+      - key: SITE_INSTAGRAM_URL
+        sync: false
+      - key: SITE_FACEBOOK_URL
+        sync: false
+      - key: SITE_TIKTOK_URL
+        sync: false
+      - key: WOMPI_PUBLIC_KEY
+        sync: false
+      - key: WOMPI_PRIVATE_KEY
+        sync: false
+      - key: WOMPI_INTEGRITY_SECRET
+        sync: false
+      - key: WOMPI_EVENTS_SECRET
+        sync: false
+      - key: WOMPI_SANDBOX
+        value: "True"
+      - key: SISTECREDITO_API_KEY
+        sync: false
+      - key: ADDI_API_KEY
+        sync: false
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false

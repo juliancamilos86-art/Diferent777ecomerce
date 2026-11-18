@@ -1,0 +1,42 @@
+<header class="site-header">
+    <div class="container site-header__inner">
+        <a href="{% url 'core:home' %}" class="brand" aria-label="{{ site_name }} - Inicio">
+            {% if config.logo %}
+                <img src="{{ config.logo.url }}" alt="{{ site_name }}">
+            {% else %}
+                DIFERENT <span class="brand__num">777</span>
+            {% endif %}
+        </a>
+
+        <nav class="nav-links" aria-label="Principal">
+            <a href="{% url 'catalog:category_list' %}">Catálogo</a>
+            <a href="{% url 'catalog:product_search' %}">Todo</a>
+            {% if site_instagram_url %}<a href="{{ site_instagram_url }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+            {% if site_tiktok_url %}<a href="{{ site_tiktok_url }}" target="_blank" rel="noopener">TikTok</a>{% endif %}
+            {% if site_facebook_url %}<a href="{{ site_facebook_url }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+        </nav>
+
+        <form class="nav-search" action="{% url 'catalog:product_search' %}" method="get" role="search">
+            <input type="search" name="q" value="{{ q|default:'' }}" placeholder="Buscar prendas..." aria-label="Buscar prendas">
+            <button type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
+        </form>
+
+        <div class="nav-actions">
+            {% if user.is_authenticated %}
+                <span class="text-muted small d-none d-xl-inline">Hola, {{ user.username }}</span>
+                <form action="{% url 'accounts:logout' %}" method="post" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-ghost rounded-pill px-3">Salir</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="nav-link-text d-none d-sm-inline">Iniciar sesión</a>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-sm btn-accent rounded-pill px-3">Crear cuenta</a>
+            {% endif %}
+
+            <a href="{% url 'orders:cart_detail' %}" class="cart-link" aria-label="Carrito ({{ cart_items_count }})">
+                <i class="bi bi-bag"></i>
+                <span class="cart-badge">{{ cart_items_count }}</span>
+            </a>
+        </div>
+    </div>
+</header>

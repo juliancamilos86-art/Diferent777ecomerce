@@ -1,0 +1,27 @@
+<div class="toolbar">
+    <span class="text-muted small">{{ page.paginator.count }} prenda{{ page.paginator.count|pluralize }}</span>
+    <form method="get" class="d-flex align-items-center gap-2">
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        <label for="orden" class="small text-muted">Ordenar por</label>
+        <select id="orden" name="orden" class="form-select form-select-sm" data-autosubmit >
+            {% for key, item in ordenes.items %}<option value="{{ key }}"{% if key == orden %} selected{% endif %}>{{ item.1 }}</option>{% endfor %}
+        </select>
+        <noscript><button class="btn btn-sm btn-accent" type="submit">Aplicar</button></noscript>
+    </form>
+</div>
+
+<div class="row g-3 g-lg-4">
+    {% for product in page %}
+    <div class="col-6 col-md-4 col-lg-3">{% include "catalog/includes/product_card.html" with product=product %}</div>
+    {% empty %}
+    <p class="text-center text-muted py-5">No encontramos prendas por ahora. Vuelve pronto.</p>
+    {% endfor %}
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="pagination-simple" aria-label="Paginación">
+    {% if page.has_previous %}<a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page.previous_page_number }}">← Anterior</a>{% endif %}
+    <span class="current">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page.next_page_number }}">Siguiente →</a>{% endif %}
+</nav>
+{% endif %}
