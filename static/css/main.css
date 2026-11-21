@@ -407,3 +407,57 @@ img { max-width: 100%; }
 @media (max-width: 768px) {
     .hero::before { background-position: 72% top; }
 }
+
+/* ==========================================================================
+   Mejoras v3: flechas visibles, colores originales de la foto, borde limpio
+   ========================================================================== */
+
+/* Flechas del carrusel: Bootstrap las pinta negras en modo oscuro */
+.hero-slider .carousel-control-prev,
+.hero-slider .carousel-control-next { width: 96px; opacity: 1; z-index: 6; }
+.hero-slider .carousel-control-prev-icon,
+.hero-slider .carousel-control-next-icon {
+    filter: none !important;
+    width: 52px; height: 52px; border-radius: 50%;
+    background-color: rgba(5, 5, 10, .55);
+    background-size: 42%; background-repeat: no-repeat; background-position: center;
+    border: 1px solid rgba(255, 255, 255, .45);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .5);
+    transition: background-color .2s, border-color .2s, transform .2s, box-shadow .2s;
+}
+.hero-slider .carousel-control-prev:hover .carousel-control-prev-icon,
+.hero-slider .carousel-control-next:hover .carousel-control-next-icon {
+    background-color: var(--accent); border-color: var(--accent);
+    transform: scale(1.08); box-shadow: var(--glow);
+}
+
+/* Indicadores (barritas inferiores) bien visibles */
+.hero-slider .carousel-indicators { z-index: 6; margin-bottom: 22px; }
+.hero-slider .carousel-indicators [data-bs-target] {
+    width: 38px; height: 4px; border: 0; border-radius: 4px; margin: 0 5px;
+    background-color: #fff; opacity: .4; transition: opacity .2s, background .2s;
+}
+.hero-slider .carousel-indicators .active { opacity: 1; background: var(--btn-grad); }
+
+/* Foto con sus colores originales y el borde derecho (costura) fundido */
+.hero::before {
+    opacity: 1;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 62%, transparent 79%), linear-gradient(180deg, transparent 0%, #000 10%, #000 76%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 62%, transparent 79%), linear-gradient(180deg, transparent 0%, #000 10%, #000 76%, transparent 100%);
+}
+.hero::after {
+    background:
+        linear-gradient(90deg, rgba(5, 5, 10, .78) 0%, rgba(5, 5, 10, .32) 30%, transparent 52%),
+        radial-gradient(36% 70% at 72% 50%, rgba(139, 92, 246, .12), transparent 70%),
+        linear-gradient(0deg, var(--bg) 0%, transparent 14%);
+}
+
+@media (max-width: 768px) {
+    .hero-slider .carousel-control-prev, .hero-slider .carousel-control-next { width: 56px; }
+    .hero-slider .carousel-control-prev-icon, .hero-slider .carousel-control-next-icon { width: 40px; height: 40px; }
+    .hero::before {
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 80%, transparent 100%);
+        mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 80%, transparent 100%);
+    }
+}
