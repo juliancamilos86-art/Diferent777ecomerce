@@ -23,7 +23,7 @@
         <div class="carousel-inner">
             {% for banner in banners %}
             <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                <div class="hero" style="background-image: linear-gradient(90deg, rgba(7,7,11,.88), rgba(7,7,11,.35)), url('{{ banner.image.url }}');">
+                <div class="hero" style="--hero-img: url('{{ banner.image.url }}');">
                     <div class="container hero__inner">
                         {% if banner.subtitle %}<span class="hero-tag">OFERTA</span>{% endif %}
                         <h1>{{ banner.title }}</h1>
