@@ -128,6 +128,44 @@ class ExtrasTests(TestCase):
         r = self.client.get("/mapa-del-sitio/")
         self.assertContains(r, "Hoodie Neon")
 
+    def test_home_stacked_layers_layout(self):
+        from catalog.models import Banner
+        call_command("seed_tienda")
+        Banner.objects.create(title="A", image="b1")
+        h = self.client.get("/").content.decode()
+        self.assertIn('class="home-reveal"', h)
+        inner = h.split('class="home-reveal"')[1].split("/home-reveal")[0]
+        # varias capas apiladas, la primera es el banner
+        self.assertGreaterEqual(inner.count("stack-panel"), 5)
+        self.assertIn('class="hero-slider stack-panel"', inner)
+        # position-relative de Bootstrap anularia el sticky
+        self.assertNotIn("position-relative", inner.split("stack-panel")[1].split("</section>")[0])
+        # el visor ampliado queda fuera del contenedor para que tape el encabezado
+        self.assertGreater(h.index('id="lightbox"'), h.index("/home-reveal"))
+        # contenedores balanceados
+        self.assertEqual(h.count("<div"), h.count("</div>"))
+        self.assertEqual(h.count("<section"), h.count("</section>"))
+        self.assertIn("js/stack.js", h)
+
+    def test_desktop_header_is_original(self):
+        call_command("seed_tienda")
+        h = self.client.get("/").content.decode()
+        header = h[h.index("<header"):h.index("</header>")]
+        self.assertIn("Catálogo", header)
+        self.assertIn(">Todo<", header)
+        self.assertNotIn("Compra a crédito", header)
+        self.assertNotIn("Enviar a", header)
+        self.assertNotIn("Elige tu ubicación", header)
+        self.assertIn("Buscar prendas", header)
+        # el menu movil existe pero fuera del encabezado y solo con boton < lg
+        self.assertIn("nav-toggle d-lg-none", header)
+        self.assertIn('id="navMenu"', h)
+
+    def test_favicon_redirect(self):
+        r = self.client.get("/favicon.ico")
+        self.assertEqual(r.status_code, 301)
+        self.assertIn("favicon.svg", r["Location"])
+
     def test_custom_404(self):
         r = self.client.get("/esto-no-existe/")
         self.assertEqual(r.status_code, 404)

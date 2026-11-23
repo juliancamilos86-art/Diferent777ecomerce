@@ -9,9 +9,10 @@
 <div class="announce">{{ config.anuncio_texto|default:"Envíos a todo el país · Paga en cuotas con Addi y Sistecrédito" }}</div>
 {% endif %}
 
+<div class="home-reveal">
 <!-- HERO -->
 {% if banners %}
-<section class="hero-slider position-relative">
+<section class="hero-slider stack-panel">
     <div id="bannerCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
         <div class="carousel-inner">
             {% for banner in banners %}
@@ -45,7 +46,7 @@
     {% endif %}
 </section>
 {% else %}
-<section class="hero hero--fallback">
+<section class="hero hero--fallback stack-panel">
     <div class="container hero__inner">
         <span class="hero-tag">NUEVA COLECCIÓN</span>
         <h1>{{ config.hero_titulo|default:"Viste diferente. Viste 777." }}</h1>
@@ -55,6 +56,8 @@
 </section>
 {% endif %}
 
+<!-- Capa 2: beneficios, medios de pago y categorias -->
+<div class="stack-panel">
 <!-- BENEFICIOS -->
 <section class="benefits">
     <div class="container">
@@ -102,9 +105,12 @@
     </div>
 </section>
 
+</div><!-- /capa 2 -->
+
+<!-- Capa 3: ofertas -->
 <!-- OFERTAS -->
 {% if offers %}
-<section class="band section">
+<section class="band section stack-panel">
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
             <div>
@@ -130,6 +136,8 @@
 </section>
 {% endif %}
 
+<!-- Capa 4: banners promocionales y catalogo -->
+<div class="stack-panel">
 <!-- BANNERS PROMOCIONALES -->
 <section class="container section">
     <div class="row g-4">
@@ -171,9 +179,12 @@
 </section>
 {% endif %}
 
+</div><!-- /capa 4 -->
+
+<!-- Capa 5: testimonio -->
 <!-- TEXTO DESTACADO / COMUNIDAD -->
 {% if config.testimonio_texto or not config %}
-<section class="quote">
+<section class="quote stack-panel">
     <div class="container text-center">
         <blockquote>“{{ config.testimonio_texto|default:"Cada prenda se elige pensando en ti: diseño actual, buen precio y acompañamiento hasta la entrega." }}”</blockquote>
         <cite>{{ config.testimonio_autor|default:site_name }}</cite>
@@ -183,7 +194,9 @@
 {% endif %}
 
 <!-- INSPIRACION -->
+<!-- Capa 6: inspiracion -->
 {% if inspiracion %}
+<div class="stack-panel">
 <section class="container section">
     <div class="text-center mb-5">
         <h2 class="section-title title-rgb">{{ config.inspiracion_titulo|default:"Inspírate" }}</h2>
@@ -200,13 +213,13 @@
         {% endfor %}
     </div>
 </section>
+</div><!-- /capa 6 -->
 {% endif %}
 
-<div id="lightbox" class="lightbox" role="dialog" aria-label="Imagen ampliada">
-    <button class="lightbox__close" type="button" aria-label="Cerrar">&times;</button>
-    <img src="" alt="Imagen ampliada">
-</div>
 
+
+<!-- Capa 7: guias, alto volumen y llamado final -->
+<div class="stack-panel">
 <!-- GUIAS -->
 <section class="container section">
     <div class="text-center mb-5">
@@ -245,6 +258,15 @@
     </div>
 </section>
 
+</div><!-- /capa 7 -->
+</div><!-- /home-reveal -->
+
+<div id="lightbox" class="lightbox" role="dialog" aria-label="Imagen ampliada">
+    <button class="lightbox__close" type="button" aria-label="Cerrar">&times;</button>
+    <img src="" alt="Imagen ampliada">
+</div>
+
 {% endblock %}
 
-{% block extra_js %}<script src="{% static 'js/home.js' %}" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/home.js' %}" defer></script>
+<script src="{% static 'js/stack.js' %}" defer></script>{% endblock %}

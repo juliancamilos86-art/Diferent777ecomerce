@@ -12,16 +12,13 @@
             {% endif %}
         </a>
 
-        <nav class="nav-links d-none d-lg-flex" aria-label="Principal">
-            <a href="{% url 'core:home' %}">Inicio</a>
-            {% if pagina_credito %}<a href="{{ pagina_credito.get_absolute_url }}">Compra a crédito</a>{% endif %}
-            {% for c in nav_categories %}<a href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+        <nav class="nav-links" aria-label="Principal">
+            <a href="{% url 'catalog:category_list' %}">Catálogo</a>
+            <a href="{% url 'catalog:product_search' %}">Todo</a>
+            {% if site_instagram_url %}<a href="{{ site_instagram_url }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+            {% if site_tiktok_url %}<a href="{{ site_tiktok_url }}" target="_blank" rel="noopener">TikTok</a>{% endif %}
+            {% if site_facebook_url %}<a href="{{ site_facebook_url }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
         </nav>
-
-        <a class="nav-location d-none d-xl-inline-flex" href="{% url 'core:ubicacion' %}?next={{ request.get_full_path|urlencode }}" title="Cambiar mi ubicación de envío">
-            <i class="bi bi-geo-alt"></i>
-            <span>{% if ubicacion %}Enviar a {{ ubicacion.ciudad }}{% else %}Elige tu ubicación{% endif %}</span>
-        </a>
 
         <form class="nav-search" action="{% url 'catalog:product_search' %}" method="get" role="search">
             <input type="search" name="q" value="{{ q|default:'' }}" placeholder="Buscar prendas..." aria-label="Buscar prendas">
@@ -48,7 +45,7 @@
     </div>
 </header>
 
-<!-- Menu para celular -->
+<!-- Menu para celular (el boton solo existe por debajo de 992 px; en escritorio el encabezado no cambia) -->
 <div class="offcanvas offcanvas-start nav-offcanvas" tabindex="-1" id="navMenu" aria-labelledby="navMenuLabel">
     <div class="offcanvas-header">
         <span class="brand" id="navMenuLabel">DIFERENT <span class="brand__num">777</span></span>
