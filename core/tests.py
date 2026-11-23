@@ -147,6 +147,32 @@ class ExtrasTests(TestCase):
         self.assertEqual(h.count("<section"), h.count("</section>"))
         self.assertIn("js/stack.js", h)
 
+    def test_featured_product_tiles_row(self):
+        call_command("seed_tienda")
+        self.assertNotIn("feature-tiles", self.client.get("/").content.decode())  # sin productos no hay fila
+        make_product("Camiseta A")
+        make_product("Camiseta B")
+        c = make_product("Camiseta C")
+        make_product("Sin foto", colors=0)          # sin foto no entra
+        c.destacado = True
+        c.save()
+        h = self.client.get("/").content.decode()
+        fila = h[h.index("feature-tiles"):h.index("/capa 2")]
+        self.assertIn("feature-tiles cols-3", h)
+        self.assertNotIn("Sin foto", fila)
+        self.assertLess(fila.index("Camiseta C"), fila.index("Camiseta A"))   # destacado primero
+        # la fila va justo despues del banner: antes de beneficios y de las categorias
+        self.assertLess(h.index("feature-tiles"), h.index('class="benefits"'))
+        self.assertLess(h.index("feature-tiles"), h.index("cat-card"))
+
+    def test_featured_tiles_use_complete_rows_of_four(self):
+        for i in range(5):
+            make_product(f"Prenda {i}")
+        h = self.client.get("/").content.decode()
+        fila = h[h.index("feature-tiles"):h.index("/capa 2")]
+        self.assertIn("feature-tiles cols-4", h)
+        self.assertEqual(fila.count('class="feature-tile"'), 4)   # 5 productos -> una fila completa de 4
+
     def test_desktop_header_is_original(self):
         call_command("seed_tienda")
         h = self.client.get("/").content.decode()

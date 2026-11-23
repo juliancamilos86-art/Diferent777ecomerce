@@ -572,11 +572,35 @@ img { max-width: 100%; }
     :where(.home-reveal.stack-ready > .stack-panel) { background-color: var(--bg); }
     .home-reveal.stack-ready > .stack-panel {
         position: sticky;                     /* "top" lo calcula home.js segun la altura de cada capa */
-        filter: saturate(calc(1 - var(--cover, 0) * .8));
+        filter: saturate(calc(1 - var(--cover, 0) * .95));
     }
     .home-reveal.stack-ready > .stack-panel + .stack-panel { box-shadow: 0 -28px 60px rgba(0, 0, 0, .65); }
     .home-reveal.stack-ready > .stack-panel > .stack-shade {
         display: block; position: absolute; inset: 0; z-index: 40; pointer-events: none;
-        background: var(--bg); opacity: calc(var(--cover, 0) * .88);
+        background: var(--bg); opacity: calc(var(--cover, 0) * .72);
     }
+}
+
+/* ==========================================================================
+   Mejoras v9: fila de fichas de productos a todo el ancho (sin espacios) que
+   sube sobre el banner. Los productos se eligen en el admin con la casilla
+   "Destacado en la portada"; si no hay marcados, salen ofertas y novedades.
+   ========================================================================== */
+.feature-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.feature-tiles.cols-1 { grid-template-columns: 1fr; }
+.feature-tiles.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.feature-tiles.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.feature-tile { display: flex; flex-direction: column; background: var(--bg); color: var(--text); overflow: hidden; }
+.feature-tile__media { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface-2); }
+.feature-tile__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.feature-tile:hover .feature-tile__media img { transform: scale(1.05); }
+.feature-tile__badge { position: absolute; top: 14px; left: 14px; background: var(--btn-grad, var(--accent)); color: var(--accent-ink); font-weight: 700; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; }
+.feature-tile__caption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px 16px; font-size: .82rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.feature-tile__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .2s; }
+.feature-tile:hover .feature-tile__name { color: var(--accent); }
+.feature-tile__price { flex: 0 0 auto; font-family: var(--font-display); font-size: .95rem; }
+.feature-tile__price s { color: var(--muted); font-weight: 500; margin-right: 8px; font-family: var(--font-body); font-size: .78rem; }
+@media (max-width: 991px) {
+    .feature-tiles, .feature-tiles.cols-3 { grid-template-columns: repeat(2, 1fr); }
+    .feature-tiles.cols-1 { grid-template-columns: 1fr; }
 }

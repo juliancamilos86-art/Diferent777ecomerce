@@ -59,16 +59,33 @@ def _guias():
     ]
 
 
+def _destacados(productos):
+    """
+    Fichas de la fila que sube sobre el banner: primero los marcados como
+    "Destacado en la portada", luego los que estan en oferta y luego los mas
+    nuevos. Solo productos con foto. Con 4 o mas se muestran filas completas de
+    4 (maximo 8); con menos, una fila con tantas fichas como haya.
+    """
+    con_foto = [p for p in productos if p.default_color]
+    orden = sorted(con_foto, key=lambda p: (not p.destacado, not p.has_discount, -p.created_at.timestamp()))
+    n = len(orden)
+    if n >= 4:
+        orden = orden[: min(8, n - n % 4)]
+    return orden, min(4, len(orden))
+
+
 def home(request):
     banners = Banner.objects.filter(is_active=True)
     categories = Category.objects.all()
     config = ConfiguracionSitio.objects.first()
 
     # Productos con descuento vigente (oferta manual o promocion por fechas)
-    productos = list(Product.objects.filter(is_active=True).select_related("category"))
+    productos = list(Product.objects.filter(is_active=True).select_related("category").prefetch_related("colors"))
     offers = [p for p in productos if p.has_discount][:8]
     ids_ofertas = {p.id for p in offers}
     nuevos = [p for p in sorted(productos, key=lambda p: p.created_at, reverse=True) if p.id not in ids_ofertas][:8]
+
+    destacados, destacados_cols = _destacados(productos)
 
     catalogo = sorted(productos, key=lambda p: p.created_at, reverse=True)[:24]
     cats_catalogo = []
@@ -96,6 +113,8 @@ def home(request):
             "banners": banners,
             "categories": categories,
             "offers": offers,
+            "destacados": destacados,
+            "destacados_cols": destacados_cols,
             "nuevos": nuevos,
             "catalogo": catalogo,
             "cats_catalogo": cats_catalogo,
