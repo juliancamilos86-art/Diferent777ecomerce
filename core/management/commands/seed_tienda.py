@@ -24,6 +24,39 @@ Medidas de referencia. Reemplázalas por las de tus prendas desde el panel de ad
 
 PAGINAS = [
     (
+        "Política de cookies",
+        "politica-de-cookies",
+        """Las cookies son pequeños archivos que el navegador guarda para que el sitio funcione y recuerde tus preferencias.
+
+Cookies necesarias: mantienen tu sesión iniciada, guardan tu carrito de compras, protegen los formularios contra ataques (CSRF) y recuerdan tu ubicación de envío si así lo eliges. Sin ellas la tienda no puede funcionar.
+
+Servicios de terceros: para mostrar la página cargamos tipografías y librerías desde proveedores externos, y los pagos se procesan en las plataformas de Wompi, Addi y Sistecrédito, que aplican sus propias políticas.
+
+Cookies de análisis y publicidad: actualmente no usamos herramientas de analítica ni de publicidad. Si en el futuro las activamos, solo se cargarán si das tu consentimiento en el aviso de cookies.
+
+Cómo gestionar tus preferencias: puedes cambiar tu elección en cualquier momento con el enlace "Configuración de cookies" del pie de página, y borrar o bloquear cookies desde los ajustes de tu navegador (esto puede afectar el funcionamiento del carrito y de tu cuenta).""",
+    ),
+    (
+        "Compra a crédito",
+        "compra-a-credito",
+        """Puedes comprar tu ropa a cuotas con Addi o Sistecrédito.
+
+Cómo funciona: agrega tus prendas al carrito, crea tu cuenta o inicia sesión, y en el último paso elige Addi o Sistecrédito como método de pago. Un asesor te contactará para ayudarte con tu solicitud.
+
+La aprobación del crédito, el cupo y las condiciones dependen de cada entidad financiera y de tu perfil. Revisa siempre el valor de las cuotas y los intereses antes de aceptar.
+
+Si prefieres otro método de pago, también puedes pagar con tarjeta o PSE a través de Wompi.""",
+    ),
+    (
+        "Datos de contacto",
+        "datos-de-contacto",
+        """Estamos para ayudarte con tu pedido, cambios, garantías o cualquier duda.
+
+Escríbenos por WhatsApp o por nuestras redes sociales; los enlaces están en la parte inferior de la página. Responderemos lo antes posible en nuestro horario de atención.
+
+Para peticiones, quejas y reclamos (PQR), indícanos tu nombre, tu número de pedido y el detalle de tu solicitud.""",
+    ),
+    (
         "Cambios y devoluciones",
         "cambios-y-devoluciones",
         """Si tu prenda no te queda, puedes solicitar un cambio de talla o color dentro de los 8 días siguientes a la entrega, siempre que la prenda esté sin uso, sin lavar, con sus etiquetas y empaque originales.

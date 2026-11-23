@@ -9,23 +9,17 @@
 <div class="announce">{{ config.anuncio_texto|default:"Envíos a todo el país · Paga en cuotas con Addi y Sistecrédito" }}</div>
 {% endif %}
 
+<div class="home-reveal">
 <!-- HERO -->
 {% if banners %}
-<section class="hero-slider position-relative">
+<section class="hero-slider stack-panel">
     <div id="bannerCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
-        {% if banners|length > 1 %}
-        <div class="carousel-indicators">
-            {% for banner in banners %}
-            <button type="button" data-bs-target="#bannerCarousel" data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}" aria-label="Diapositiva {{ forloop.counter }}"></button>
-            {% endfor %}
-        </div>
-        {% endif %}
         <div class="carousel-inner">
             {% for banner in banners %}
             <div class="carousel-item {% if forloop.first %}active{% endif %}">
                 <div class="hero" style="--hero-img: url('{{ banner.image.url }}');">
                     <div class="container hero__inner">
-                        {% if banner.subtitle %}<span class="hero-tag">OFERTA</span>{% endif %}
+                        {% if banner.etiqueta %}<span class="hero-tag">{{ banner.etiqueta }}</span>{% endif %}
                         <h1>{{ banner.title }}</h1>
                         {% if banner.subtitle %}<p class="lead mb-4">{{ banner.subtitle }}</p>{% endif %}
                         <a href="{% if banner.link_url %}{{ banner.link_url }}{% else %}{% url 'catalog:category_list' %}{% endif %}" class="btn btn-accent btn-lg px-5 rounded-pill">{% if banner.link_url %}Más información{% else %}{{ config.hero_boton_texto|default:"Ver Catálogo" }}{% endif %}</a>
@@ -39,9 +33,20 @@
         <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
         {% endif %}
     </div>
+    {% if banners|length > 1 %}
+    <div class="hero-tabs">
+        <div class="container">
+            <div class="hero-tabs__list" role="tablist" aria-label="Banners destacados">
+                {% for banner in banners %}
+                <button type="button" class="hero-tab{% if forloop.first %} is-active{% endif %}" role="tab" data-bs-target="#bannerCarousel" data-bs-slide-to="{{ forloop.counter0 }}" aria-label="Ver {{ banner.title }}">{{ banner.title }}</button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
 </section>
 {% else %}
-<section class="hero hero--fallback">
+<section class="hero hero--fallback stack-panel">
     <div class="container hero__inner">
         <span class="hero-tag">NUEVA COLECCIÓN</span>
         <h1>{{ config.hero_titulo|default:"Viste diferente. Viste 777." }}</h1>
@@ -51,6 +56,29 @@
 </section>
 {% endif %}
 
+{% if destacados %}
+<!-- Capa 2: fichas de productos a todo el ancho (sin espacios), como la fila del video de referencia -->
+<div class="stack-panel feature-panel">
+    <h2 class="visually-hidden">Productos destacados</h2>
+    <div class="feature-tiles cols-{{ destacados_cols }}">
+        {% for product in destacados %}
+        <a class="feature-tile" href="{{ product.get_absolute_url }}">
+            <span class="feature-tile__media">
+                {% with img=product.default_color %}<img src="{{ img.image.url }}" alt="{{ product.name }}" loading="{% if forloop.counter > 4 %}lazy{% else %}eager{% endif %}">{% endwith %}
+                {% if product.has_discount %}<span class="feature-tile__badge">Oferta -{{ product.discount_percent }}%</span>{% endif %}
+            </span>
+            <span class="feature-tile__caption">
+                <span class="feature-tile__name">{{ product.name }}</span>
+                <span class="feature-tile__price">{% if product.has_discount %}<s>{{ product.price|cop }}</s>{% endif %}{{ product.current_price|cop }}</span>
+            </span>
+        </a>
+        {% endfor %}
+    </div>
+</div><!-- /capa 2 -->
+{% endif %}
+
+<!-- Capa 3: beneficios, medios de pago y categorias -->
+<div class="stack-panel">
 <!-- BENEFICIOS -->
 <section class="benefits">
     <div class="container">
@@ -68,11 +96,7 @@
         <p class="proof-text">{{ config.stats_texto|default:"Ropa con diseño propio, cambios por talla y financiación para toda Colombia" }}</p>
         <p class="text-uppercase small fw-semibold text-muted mb-3">Medios de pago</p>
         <div class="d-flex flex-wrap justify-content-center gap-2">
-            <span class="chip" style="color:#FF6600;">Addi</span>
-            <span class="chip" style="color:#004D9F;">Sistecrédito</span>
-            <span class="chip">Tarjeta crédito / débito</span>
-            <span class="chip">PSE</span>
-            <span class="chip">Pago con asesor</span>
+            {% for m in medios_pago %}<span class="chip chip--{{ m.slug }}">{{ m.nombre }}</span>{% endfor %}
         </div>
     </div>
 </section>
@@ -102,9 +126,12 @@
     </div>
 </section>
 
+</div><!-- /capa 3 -->
+
+<!-- Capa 4: ofertas -->
 <!-- OFERTAS -->
 {% if offers %}
-<section class="band section">
+<section class="band section stack-panel">
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
             <div>
@@ -130,6 +157,8 @@
 </section>
 {% endif %}
 
+<!-- Capa 5: banners promocionales y catalogo -->
+<div class="stack-panel">
 <!-- BANNERS PROMOCIONALES -->
 <section class="container section">
     <div class="row g-4">
@@ -147,16 +176,22 @@
     </div>
 </section>
 
-<!-- NUEVOS -->
-{% if nuevos %}
-<section class="band section">
+<!-- CATALOGO CON PESTAÑAS POR CATEGORIA -->
+{% if catalogo %}
+<section class="band section" id="catalogo">
     <div class="container">
-        <div class="mb-5">
+        <div class="mb-4">
             <h2 class="section-title title-rgb">{{ config.nuevos_titulo|default:"Recién llegados" }}</h2>
             <p class="text-muted mb-0">{{ config.nuevos_subtitulo|default:"Las últimas prendas de nuestro catálogo." }}</p>
         </div>
-        <div class="row g-3 g-lg-4">
-            {% for product in nuevos %}{% include "core/includes/home_product_card.html" %}{% endfor %}
+        {% if cats_catalogo|length > 1 %}
+        <div class="cat-tabs" role="tablist" aria-label="Filtrar por categoría">
+            <button type="button" class="cat-tab is-active" data-cat-tab="todo">Todo</button>
+            {% for c in cats_catalogo %}<button type="button" class="cat-tab" data-cat-tab="{{ c.slug }}">{{ c.name }}</button>{% endfor %}
+        </div>
+        {% endif %}
+        <div class="row g-3 g-lg-4" data-cat-grid>
+            {% for product in catalogo %}{% include "core/includes/home_product_card.html" %}{% endfor %}
         </div>
         <div class="text-center mt-5">
             <a href="{% url 'catalog:product_search' %}" class="btn btn-ghost rounded-pill px-5">Ver todas las prendas</a>
@@ -165,9 +200,12 @@
 </section>
 {% endif %}
 
+</div><!-- /capa 5 -->
+
+<!-- Capa 6: testimonio -->
 <!-- TEXTO DESTACADO / COMUNIDAD -->
 {% if config.testimonio_texto or not config %}
-<section class="quote">
+<section class="quote stack-panel">
     <div class="container text-center">
         <blockquote>“{{ config.testimonio_texto|default:"Cada prenda se elige pensando en ti: diseño actual, buen precio y acompañamiento hasta la entrega." }}”</blockquote>
         <cite>{{ config.testimonio_autor|default:site_name }}</cite>
@@ -177,7 +215,9 @@
 {% endif %}
 
 <!-- INSPIRACION -->
+<!-- Capa 7: inspiracion -->
 {% if inspiracion %}
+<div class="stack-panel">
 <section class="container section">
     <div class="text-center mb-5">
         <h2 class="section-title title-rgb">{{ config.inspiracion_titulo|default:"Inspírate" }}</h2>
@@ -194,13 +234,13 @@
         {% endfor %}
     </div>
 </section>
+</div><!-- /capa 7 -->
 {% endif %}
 
-<div id="lightbox" class="lightbox" role="dialog" aria-label="Imagen ampliada">
-    <button class="lightbox__close" type="button" aria-label="Cerrar">&times;</button>
-    <img src="" alt="Imagen ampliada">
-</div>
 
+
+<!-- Capa 8: guias, alto volumen y llamado final -->
+<div class="stack-panel">
 <!-- GUIAS -->
 <section class="container section">
     <div class="text-center mb-5">
@@ -239,6 +279,15 @@
     </div>
 </section>
 
+</div><!-- /capa 8 -->
+</div><!-- /home-reveal -->
+
+<div id="lightbox" class="lightbox" role="dialog" aria-label="Imagen ampliada">
+    <button class="lightbox__close" type="button" aria-label="Cerrar">&times;</button>
+    <img src="" alt="Imagen ampliada">
+</div>
+
 {% endblock %}
 
-{% block extra_js %}<script src="{% static 'js/home.js' %}" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/home.js' %}" defer></script>
+<script src="{% static 'js/stack.js' %}" defer></script>{% endblock %}
