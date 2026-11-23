@@ -21,6 +21,7 @@ def make_product(name="Camiseta 777", price="80000", sizes=("S", "M", "L"), colo
     return p
 
 
+@override_settings(SITE_WHATSAPP_NUMBER="")
 class StorefrontTests(TestCase):
     def test_home_renders_empty(self):
         r = self.client.get("/")
@@ -56,6 +57,90 @@ class StorefrontTests(TestCase):
         self.assertContains(self.client.get("/robots.txt"), "Sitemap")
 
 
+class ZonaGamerStructureTests(TestCase):
+    def test_nav_categories_credit_link_and_payment_methods(self):
+        call_command("seed_tienda")
+        r = self.client.get("/")
+        self.assertContains(r, "Compra a crédito")
+        self.assertContains(r, "/catalogo/camisetas/")
+        self.assertContains(r, "chip--addi")
+        self.assertContains(r, 'id="navMenu"')  # menu movil
+
+    def test_hero_tabs_and_label(self):
+        from catalog.models import Banner
+        Banner.objects.create(title="Pantalon Baggy", subtitle="x", etiqueta="MÁS VENDIDO", image="b1")
+        Banner.objects.create(title="Camisetas", image="b2", etiqueta="")
+        r = self.client.get("/")
+        self.assertContains(r, 'data-bs-slide-to="1"')
+        self.assertContains(r, "MÁS VENDIDO")
+        self.assertContains(r, "hero-tab")
+
+    def test_catalog_tabs_by_category(self):
+        make_product("Camiseta A")
+        cat2 = Category.objects.create(name="Hoodies", slug="hoodies")
+        p2 = Product.objects.create(category=cat2, name="Hoodie B", slug="hoodie-b", price=Decimal("120000"))
+        ProductColor.objects.create(product=p2, name="Negro", hex_code="#000", image="h", is_default=True)
+        r = self.client.get("/")
+        self.assertContains(r, 'data-cat-tab="hoodies"')
+        self.assertContains(r, 'data-cat="camisetas"')
+        self.assertContains(r, "Comprar")
+
+    def test_custom_payment_methods(self):
+        from core.models import ConfiguracionSitio
+        ConfiguracionSitio.objects.create(medios_pago="Addi, Mercado Pago")
+        r = self.client.get("/")
+        self.assertContains(r, "chip--mercado-pago")
+        self.assertNotContains(r, "Pago con asesor")
+
+
+@override_settings(SITE_WHATSAPP_NUMBER="")
+class ExtrasTests(TestCase):
+    def test_location_selector_saves_and_shows_in_header(self):
+        r = self.client.post("/ubicacion/", {"departamento": "Cundinamarca", "ciudad": "Facatativá", "recordar": "on", "next": "/catalogo/"})
+        self.assertRedirects(r, "/catalogo/", fetch_redirect_response=False)
+        self.assertEqual(self.client.session["ubicacion"], {"departamento": "Cundinamarca", "ciudad": "Facatativá"})
+        self.assertContains(self.client.get("/"), "Enviar a Facatativá")
+
+    def test_location_rejects_invalid_and_unsafe_next(self):
+        r = self.client.post("/ubicacion/", {"departamento": "Narnia", "ciudad": "X"})
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("ubicacion", self.client.session)
+        r = self.client.post("/ubicacion/", {"departamento": "Meta", "ciudad": "Villavicencio", "next": "https://malo.example/robo"})
+        self.assertRedirects(r, "/", fetch_redirect_response=False)
+
+    def test_location_page_renders(self):
+        r = self.client.get("/ubicacion/")
+        self.assertContains(r, "Selecciona tu ubicación")
+        self.assertContains(r, "Recordar mi selección")
+        self.assertContains(r, "Bogotá D.C.")
+
+    def test_cookie_banner_legal_bar_and_cookie_page(self):
+        call_command("seed_tienda")
+        r = self.client.get("/")
+        self.assertContains(r, 'id="cookieBanner"')
+        self.assertContains(r, "Configuración de cookies")
+        self.assertContains(r, "Mapa del sitio")
+        self.assertContains(r, "/p/politica-de-cookies/")
+        self.assertContains(self.client.get("/p/politica-de-cookies/"), "Cookies necesarias")
+
+    def test_sitemap_html_page(self):
+        make_product("Hoodie Neon")
+        r = self.client.get("/mapa-del-sitio/")
+        self.assertContains(r, "Hoodie Neon")
+
+    def test_custom_404(self):
+        r = self.client.get("/esto-no-existe/")
+        self.assertEqual(r.status_code, 404)
+        self.assertContains(r, "No encontramos esa página", status_code=404)
+
+    @override_settings(SITE_WHATSAPP_NUMBER="573001234567")
+    def test_ask_whatsapp_button_on_product(self):
+        p = make_product("Camiseta Ask")
+        r = self.client.get(p.get_absolute_url())
+        self.assertContains(r, "https://wa.me/573001234567?text=Hola%2C%20quiero%20informaci%C3%B3n")
+        self.assertContains(r, "Preguntar por esta prenda")
+
+
 class CartAndCheckoutTests(TestCase):
     def setUp(self):
         self.p = make_product()
@@ -76,6 +161,7 @@ class CartAndCheckoutTests(TestCase):
         self.s.save()
         self.assertContains(self.add(size_id=self.s.id), "agotada")
 
+    @override_settings(SITE_WHATSAPP_NUMBER="")
     def test_add_and_checkout_without_whatsapp(self):
         r = self.add(size_id=self.s.id)
         self.assertContains(r, "$160.000")

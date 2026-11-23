@@ -1,5 +1,9 @@
 <header class="site-header">
     <div class="container site-header__inner">
+        <button class="nav-toggle d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navMenu" aria-controls="navMenu" aria-label="Abrir menú">
+            <i class="bi bi-list"></i>
+        </button>
+
         <a href="{% url 'core:home' %}" class="brand" aria-label="{{ site_name }} - Inicio">
             {% if config.logo %}
                 <img src="{{ config.logo.url }}" alt="{{ site_name }}">
@@ -8,13 +12,16 @@
             {% endif %}
         </a>
 
-        <nav class="nav-links" aria-label="Principal">
-            <a href="{% url 'catalog:category_list' %}">Catálogo</a>
-            <a href="{% url 'catalog:product_search' %}">Todo</a>
-            {% if site_instagram_url %}<a href="{{ site_instagram_url }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
-            {% if site_tiktok_url %}<a href="{{ site_tiktok_url }}" target="_blank" rel="noopener">TikTok</a>{% endif %}
-            {% if site_facebook_url %}<a href="{{ site_facebook_url }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+        <nav class="nav-links d-none d-lg-flex" aria-label="Principal">
+            <a href="{% url 'core:home' %}">Inicio</a>
+            {% if pagina_credito %}<a href="{{ pagina_credito.get_absolute_url }}">Compra a crédito</a>{% endif %}
+            {% for c in nav_categories %}<a href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
         </nav>
+
+        <a class="nav-location d-none d-xl-inline-flex" href="{% url 'core:ubicacion' %}?next={{ request.get_full_path|urlencode }}" title="Cambiar mi ubicación de envío">
+            <i class="bi bi-geo-alt"></i>
+            <span>{% if ubicacion %}Enviar a {{ ubicacion.ciudad }}{% else %}Elige tu ubicación{% endif %}</span>
+        </a>
 
         <form class="nav-search" action="{% url 'catalog:product_search' %}" method="get" role="search">
             <input type="search" name="q" value="{{ q|default:'' }}" placeholder="Buscar prendas..." aria-label="Buscar prendas">
@@ -24,13 +31,13 @@
         <div class="nav-actions">
             {% if user.is_authenticated %}
                 <span class="text-muted small d-none d-xl-inline">Hola, {{ user.username }}</span>
-                <form action="{% url 'accounts:logout' %}" method="post" class="m-0">
+                <form action="{% url 'accounts:logout' %}" method="post" class="m-0 d-none d-sm-block">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-sm btn-ghost rounded-pill px-3">Salir</button>
                 </form>
             {% else %}
                 <a href="{% url 'accounts:login' %}" class="nav-link-text d-none d-sm-inline">Iniciar sesión</a>
-                <a href="{% url 'accounts:signup' %}" class="btn btn-sm btn-accent rounded-pill px-3">Crear cuenta</a>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-sm btn-accent rounded-pill px-3 d-none d-sm-inline-block">Crear cuenta</a>
             {% endif %}
 
             <a href="{% url 'orders:cart_detail' %}" class="cart-link" aria-label="Carrito ({{ cart_items_count }})">
@@ -40,3 +47,34 @@
         </div>
     </div>
 </header>
+
+<!-- Menu para celular -->
+<div class="offcanvas offcanvas-start nav-offcanvas" tabindex="-1" id="navMenu" aria-labelledby="navMenuLabel">
+    <div class="offcanvas-header">
+        <span class="brand" id="navMenuLabel">DIFERENT <span class="brand__num">777</span></span>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form class="nav-search mb-3" style="display:flex;flex:1 1 auto;" action="{% url 'catalog:product_search' %}" method="get" role="search">
+            <input type="search" name="q" placeholder="Buscar prendas..." aria-label="Buscar prendas">
+            <button type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
+        </form>
+        <nav class="nav-offcanvas__links" aria-label="Menú móvil">
+            <a href="{% url 'core:home' %}">Inicio</a>
+            {% if pagina_credito %}<a href="{{ pagina_credito.get_absolute_url }}">Compra a crédito</a>{% endif %}
+            {% for c in nav_categories %}<a href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+            <a href="{% url 'catalog:product_search' %}">Todas las prendas</a>
+            <a href="{% url 'core:ubicacion' %}?next={{ request.get_full_path|urlencode }}"><i class="bi bi-geo-alt"></i> {% if ubicacion %}Enviar a {{ ubicacion.ciudad }}{% else %}Elige tu ubicación{% endif %}</a>
+        </nav>
+        <hr>
+        {% if user.is_authenticated %}
+            <p class="text-muted small mb-2">Hola, {{ user.username }}</p>
+            <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button type="submit" class="btn btn-ghost w-100">Salir</button></form>
+        {% else %}
+            <div class="d-grid gap-2">
+                <a href="{% url 'accounts:login' %}" class="btn btn-ghost">Iniciar sesión</a>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-accent">Crear cuenta</a>
+            </div>
+        {% endif %}
+    </div>
+</div>

@@ -30,4 +30,24 @@
         timer = setInterval(tick, 1000);
         tick();
     }
+
+    // Pestanas del banner: se marca la activa cuando el carrusel cambia de diapositiva
+    var car = document.getElementById("bannerCarousel");
+    var tabs = document.querySelectorAll(".hero-tab");
+    if (car && tabs.length) {
+        car.addEventListener("slid.bs.carousel", function (e) {
+            tabs.forEach(function (t, i) { t.classList.toggle("is-active", i === e.to); });
+        });
+    }
+
+    // Catalogo: filtrar por categoria sin recargar
+    var catTabs = document.querySelectorAll("[data-cat-tab]");
+    var items = document.querySelectorAll("[data-cat-grid] [data-cat]");
+    catTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            var cat = tab.dataset.catTab;
+            catTabs.forEach(function (t) { t.classList.toggle("is-active", t === tab); });
+            items.forEach(function (it) { it.hidden = !(cat === "todo" || it.dataset.cat === cat); });
+        });
+    });
 })();

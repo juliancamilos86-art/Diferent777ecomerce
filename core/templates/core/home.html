@@ -13,19 +13,12 @@
 {% if banners %}
 <section class="hero-slider position-relative">
     <div id="bannerCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
-        {% if banners|length > 1 %}
-        <div class="carousel-indicators">
-            {% for banner in banners %}
-            <button type="button" data-bs-target="#bannerCarousel" data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}" aria-label="Diapositiva {{ forloop.counter }}"></button>
-            {% endfor %}
-        </div>
-        {% endif %}
         <div class="carousel-inner">
             {% for banner in banners %}
             <div class="carousel-item {% if forloop.first %}active{% endif %}">
                 <div class="hero" style="--hero-img: url('{{ banner.image.url }}');">
                     <div class="container hero__inner">
-                        {% if banner.subtitle %}<span class="hero-tag">OFERTA</span>{% endif %}
+                        {% if banner.etiqueta %}<span class="hero-tag">{{ banner.etiqueta }}</span>{% endif %}
                         <h1>{{ banner.title }}</h1>
                         {% if banner.subtitle %}<p class="lead mb-4">{{ banner.subtitle }}</p>{% endif %}
                         <a href="{% if banner.link_url %}{{ banner.link_url }}{% else %}{% url 'catalog:category_list' %}{% endif %}" class="btn btn-accent btn-lg px-5 rounded-pill">{% if banner.link_url %}Más información{% else %}{{ config.hero_boton_texto|default:"Ver Catálogo" }}{% endif %}</a>
@@ -39,6 +32,17 @@
         <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
         {% endif %}
     </div>
+    {% if banners|length > 1 %}
+    <div class="hero-tabs">
+        <div class="container">
+            <div class="hero-tabs__list" role="tablist" aria-label="Banners destacados">
+                {% for banner in banners %}
+                <button type="button" class="hero-tab{% if forloop.first %} is-active{% endif %}" role="tab" data-bs-target="#bannerCarousel" data-bs-slide-to="{{ forloop.counter0 }}" aria-label="Ver {{ banner.title }}">{{ banner.title }}</button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
 </section>
 {% else %}
 <section class="hero hero--fallback">
@@ -68,11 +72,7 @@
         <p class="proof-text">{{ config.stats_texto|default:"Ropa con diseño propio, cambios por talla y financiación para toda Colombia" }}</p>
         <p class="text-uppercase small fw-semibold text-muted mb-3">Medios de pago</p>
         <div class="d-flex flex-wrap justify-content-center gap-2">
-            <span class="chip" style="color:#FF6600;">Addi</span>
-            <span class="chip" style="color:#004D9F;">Sistecrédito</span>
-            <span class="chip">Tarjeta crédito / débito</span>
-            <span class="chip">PSE</span>
-            <span class="chip">Pago con asesor</span>
+            {% for m in medios_pago %}<span class="chip chip--{{ m.slug }}">{{ m.nombre }}</span>{% endfor %}
         </div>
     </div>
 </section>
@@ -147,16 +147,22 @@
     </div>
 </section>
 
-<!-- NUEVOS -->
-{% if nuevos %}
-<section class="band section">
+<!-- CATALOGO CON PESTAÑAS POR CATEGORIA -->
+{% if catalogo %}
+<section class="band section" id="catalogo">
     <div class="container">
-        <div class="mb-5">
+        <div class="mb-4">
             <h2 class="section-title title-rgb">{{ config.nuevos_titulo|default:"Recién llegados" }}</h2>
             <p class="text-muted mb-0">{{ config.nuevos_subtitulo|default:"Las últimas prendas de nuestro catálogo." }}</p>
         </div>
-        <div class="row g-3 g-lg-4">
-            {% for product in nuevos %}{% include "core/includes/home_product_card.html" %}{% endfor %}
+        {% if cats_catalogo|length > 1 %}
+        <div class="cat-tabs" role="tablist" aria-label="Filtrar por categoría">
+            <button type="button" class="cat-tab is-active" data-cat-tab="todo">Todo</button>
+            {% for c in cats_catalogo %}<button type="button" class="cat-tab" data-cat-tab="{{ c.slug }}">{{ c.name }}</button>{% endfor %}
+        </div>
+        {% endif %}
+        <div class="row g-3 g-lg-4" data-cat-grid>
+            {% for product in catalogo %}{% include "core/includes/home_product_card.html" %}{% endfor %}
         </div>
         <div class="text-center mt-5">
             <a href="{% url 'catalog:product_search' %}" class="btn btn-ghost rounded-pill px-5">Ver todas las prendas</a>
