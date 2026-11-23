@@ -461,3 +461,146 @@ img { max-width: 100%; }
         mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 80%, transparent 100%);
     }
 }
+
+/* ==========================================================================
+   Mejoras v4: estructura tipo zonagamer (menu, pestañas, medios de pago)
+   ========================================================================== */
+
+/* Menu: botones de categoria y version celular */
+.nav-toggle { background: none; border: 0; color: var(--text); font-size: 1.9rem; line-height: 1; padding: 0 6px 0 0; }
+.nav-toggle:hover { color: var(--accent); }
+.nav-offcanvas { background: var(--surface); color: var(--text); border-right: 1px solid var(--line); max-width: 86vw; }
+.nav-offcanvas .offcanvas-header { border-bottom: 1px solid var(--line); }
+.nav-offcanvas__links { display: grid; }
+.nav-offcanvas__links a { padding: 14px 4px; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: 1.15rem; text-transform: uppercase; letter-spacing: .06em; }
+.nav-offcanvas__links a:hover { color: var(--accent); }
+@media (max-width: 991px) {
+    .site-header__inner { gap: 10px; }
+    .brand { font-size: 1.45rem; }
+}
+
+/* Pestañas rotuladas bajo el banner */
+.hero-tabs { background: rgba(5, 5, 10, .92); border-bottom: 1px solid var(--line); }
+.hero-tabs__list { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; scrollbar-width: none; }
+.hero-tabs__list::-webkit-scrollbar { display: none; }
+.hero-tab { flex: 0 0 auto; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 8px 20px; font-family: var(--font-display); font-size: .95rem; letter-spacing: .08em; text-transform: uppercase; transition: all .2s var(--ease); }
+.hero-tab:hover { color: var(--text); border-color: var(--accent); }
+.hero-tab.is-active { background: var(--btn-grad); border-color: transparent; color: #fff; box-shadow: var(--glow); }
+
+/* Pestañas de categoria del catalogo */
+.cat-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 22px; scrollbar-width: none; }
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab { flex: 0 0 auto; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 8px 20px; font-weight: 600; font-size: .9rem; transition: all .2s var(--ease); }
+.cat-tab:hover { color: var(--text); border-color: var(--accent); }
+.cat-tab.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: var(--glow); }
+[data-cat][hidden] { display: none !important; }
+
+/* Medios de pago: marcas conocidas con su color */
+.chip--addi { color: #ff6600; }
+.chip--sistecredito { color: #004d9f; }
+.chip--wompi { color: #3a2fd8; }
+.chip--mercado-pago { color: #009ee3; }
+.chip--bancolombia { color: #b58900; }
+
+/* Etiqueta de oferta en las tarjetas */
+.product-card__badge { text-transform: uppercase; letter-spacing: .06em; background: var(--btn-grad); }
+
+/* ==========================================================================
+   Mejoras v5: ubicacion, aviso de cookies, barra legal, accesibilidad
+   (solo usa las variables existentes: no cambia colores)
+   ========================================================================== */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 11000; background: var(--accent); color: var(--accent-ink); padding: 10px 18px; border-radius: 0 0 10px 10px; font-weight: 700; transition: top .2s; }
+.skip-link:focus { top: 0; }
+
+/* Selector de ubicacion */
+.loc-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+.loc-title { font-size: clamp(1.5rem, 3vw, 2rem); }
+.loc-field { margin-bottom: 18px; }
+.loc-field label { display: block; font-weight: 600; font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.loc-summary { margin: 0 0 18px; display: grid; gap: 10px; }
+.loc-summary div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.loc-summary dt { color: var(--muted); font-weight: 500; }
+.loc-summary dd { margin: 0; font-weight: 600; text-align: right; }
+.loc-remember { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+@media (max-width: 768px) { .loc-grid { grid-template-columns: 1fr; } }
+
+/* Aviso de cookies */
+.cookie-banner { position: fixed; left: 20px; bottom: 20px; z-index: 1100; width: min(420px, calc(100vw - 40px)); background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; }
+.cookie-banner[hidden] { display: none; }
+.cookie-banner__title { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .06em; font-size: 1.05rem; margin: 0 0 6px; }
+.cookie-banner__text { font-size: .86rem; color: var(--muted); margin: 0 0 14px; }
+.cookie-banner__text a { color: var(--accent-3); text-decoration: underline; }
+.cookie-banner__close { position: absolute; top: 8px; right: 12px; background: none; border: 0; color: var(--muted); font-size: 1.6rem; line-height: 1; }
+.cookie-banner__close:hover { color: var(--text); }
+.cookie-banner__prefs { display: grid; gap: 10px; margin-bottom: 14px; }
+.cookie-pref { display: flex; gap: 10px; align-items: flex-start; font-size: .84rem; color: var(--muted); }
+.cookie-pref strong { color: var(--text); }
+.cookie-banner__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 768px) { .cookie-banner { left: 10px; right: 10px; bottom: 10px; width: auto; } }
+
+/* Barra legal del pie */
+.footer-legal { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: center; padding: 0; margin: 22px 0 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+.footer-legal a, .footer-legal button { color: var(--muted); background: none; border: 0; padding: 0; text-transform: inherit; letter-spacing: inherit; font: inherit; }
+.footer-legal a:hover, .footer-legal button:hover { color: var(--accent); }
+
+/* Otros */
+.sitemap-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.sitemap-list a { color: var(--muted); }
+.sitemap-list a:hover { color: var(--accent); }
+.eyebrow-404 { color: var(--accent); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; font-size: .8rem; }
+.ask-whatsapp { border-color: rgba(37, 211, 102, .45); }
+.ask-whatsapp:hover { border-color: #25d366; color: #25d366; }
+
+/* ==========================================================================
+   Mejoras v7: el encabezado de escritorio queda exactamente como el original
+   (Catalogo / Todo, buscador, sesion y carrito). El boton de menu y el panel
+   lateral solo existen en celular (< 992 px).
+   ========================================================================== */
+
+/* ==========================================================================
+   Mejoras v8: portada en capas apiladas. El banner se queda fijo, cada
+   seccion sube por encima de la anterior y la que queda cubierta se apaga
+   y se desatura. Solo en pantallas grandes (992 px o mas), solo si la
+   persona no pidio reducir animaciones y solo cuando home.js ya calculo las
+   posiciones (clase "stack-ready"). Para desactivarlo: quita la clase
+   "home-reveal" del <div> principal en core/templates/core/home.html.
+   ========================================================================== */
+:root { --header-h: 70px; }
+.stack-shade { display: none; }
+@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+    .home-reveal .hero { max-height: calc(100vh - var(--header-h) - 64px); }
+    :where(.home-reveal.stack-ready > .stack-panel) { background-color: var(--bg); }
+    .home-reveal.stack-ready > .stack-panel {
+        position: sticky;                     /* "top" lo calcula home.js segun la altura de cada capa */
+        filter: saturate(calc(1 - var(--cover, 0) * .95));
+    }
+    .home-reveal.stack-ready > .stack-panel + .stack-panel { box-shadow: 0 -28px 60px rgba(0, 0, 0, .65); }
+    .home-reveal.stack-ready > .stack-panel > .stack-shade {
+        display: block; position: absolute; inset: 0; z-index: 40; pointer-events: none;
+        background: var(--bg); opacity: calc(var(--cover, 0) * .72);
+    }
+}
+
+/* ==========================================================================
+   Mejoras v9: fila de fichas de productos a todo el ancho (sin espacios) que
+   sube sobre el banner. Los productos se eligen en el admin con la casilla
+   "Destacado en la portada"; si no hay marcados, salen ofertas y novedades.
+   ========================================================================== */
+.feature-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.feature-tiles.cols-1 { grid-template-columns: 1fr; }
+.feature-tiles.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.feature-tiles.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.feature-tile { display: flex; flex-direction: column; background: var(--bg); color: var(--text); overflow: hidden; }
+.feature-tile__media { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface-2); }
+.feature-tile__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.feature-tile:hover .feature-tile__media img { transform: scale(1.05); }
+.feature-tile__badge { position: absolute; top: 14px; left: 14px; background: var(--btn-grad, var(--accent)); color: var(--accent-ink); font-weight: 700; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; }
+.feature-tile__caption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px 16px; font-size: .82rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.feature-tile__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .2s; }
+.feature-tile:hover .feature-tile__name { color: var(--accent); }
+.feature-tile__price { flex: 0 0 auto; font-family: var(--font-display); font-size: .95rem; }
+.feature-tile__price s { color: var(--muted); font-weight: 500; margin-right: 8px; font-family: var(--font-body); font-size: .78rem; }
+@media (max-width: 991px) {
+    .feature-tiles, .feature-tiles.cols-3 { grid-template-columns: repeat(2, 1fr); }
+    .feature-tiles.cols-1 { grid-template-columns: 1fr; }
+}
