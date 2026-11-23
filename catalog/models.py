@@ -179,6 +179,7 @@ class Banner(models.Model):
 
     title = models.CharField("Titulo", max_length=120)
     subtitle = models.CharField("Subtitulo", max_length=200, blank=True)
+    etiqueta = models.CharField("Etiqueta (ej: MÁS VENDIDO, NUEVO)", max_length=30, blank=True, default="OFERTA")
     image = CloudinaryField("Imagen", folder="diferent777/banners")
     link_url = models.CharField("Enlace al hacer click", max_length=200, blank=True)
     is_active = models.BooleanField("Activo", default=True)

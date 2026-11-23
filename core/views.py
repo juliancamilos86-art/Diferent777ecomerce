@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.http import HttpResponse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -69,6 +70,12 @@ def home(request):
     ids_ofertas = {p.id for p in offers}
     nuevos = [p for p in sorted(productos, key=lambda p: p.created_at, reverse=True) if p.id not in ids_ofertas][:8]
 
+    catalogo = sorted(productos, key=lambda p: p.created_at, reverse=True)[:24]
+    cats_catalogo = []
+    for p_ in catalogo:
+        if p_.category not in cats_catalogo:
+            cats_catalogo.append(p_.category)
+
     now = timezone.now()
     countdown_promo = (
         Promotion.objects.filter(is_active=True, show_countdown=True, starts_at__lte=now, ends_at__gte=now)
@@ -90,6 +97,8 @@ def home(request):
             "categories": categories,
             "offers": offers,
             "nuevos": nuevos,
+            "catalogo": catalogo,
+            "cats_catalogo": cats_catalogo,
             "config": config,
             "countdown_promo": countdown_promo,
             "inspiracion": inspiracion,
@@ -136,3 +145,46 @@ def robots_txt(request):
         f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}",
     ]
     return HttpResponse("\n".join(lineas), content_type="text/plain")
+
+
+UN_ANIO = 60 * 60 * 24 * 365
+
+
+def ubicacion(request):
+    """Selector de ubicacion de envio (departamento + ciudad), guardado en la sesion."""
+    from .colombia import DEPARTAMENTOS
+
+    siguiente = request.POST.get("next") or request.GET.get("next") or ""
+    if not url_has_allowed_host_and_scheme(siguiente, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        siguiente = ""
+    actual = request.session.get("ubicacion") or {}
+
+    if request.method == "POST":
+        departamento = (request.POST.get("departamento") or "").strip()
+        ciudad = (request.POST.get("ciudad") or "").strip()[:60]
+        if departamento not in DEPARTAMENTOS or not ciudad:
+            messages.error(request, "Elige tu departamento y escribe tu ciudad o municipio.")
+            actual = {"departamento": departamento, "ciudad": ciudad}
+        else:
+            request.session["ubicacion"] = {"departamento": departamento, "ciudad": ciudad}
+            if request.POST.get("recordar"):
+                request.session.set_expiry(UN_ANIO)
+            messages.success(request, f"Ubicación guardada: {ciudad}, {departamento}.")
+            return redirect(siguiente or "core:home")
+
+    return render(request, "core/ubicacion.html", {"departamentos": DEPARTAMENTOS, "actual": actual, "next": siguiente})
+
+
+def mapa_del_sitio(request):
+    """Mapa del sitio en HTML: enlaces a categorias, prendas y paginas."""
+    from catalog.models import Category, Product
+
+    return render(
+        request,
+        "core/mapa.html",
+        {
+            "categorias": Category.objects.all(),
+            "productos": Product.objects.filter(is_active=True).select_related("category")[:300],
+            "paginas": PaginaInformativa.objects.filter(activa=True),
+        },
+    )
