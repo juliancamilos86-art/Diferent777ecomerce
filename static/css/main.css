@@ -467,7 +467,6 @@ img { max-width: 100%; }
    ========================================================================== */
 
 /* Menu: botones de categoria y version celular */
-.nav-links { gap: 22px; flex-wrap: nowrap; white-space: nowrap; }
 .nav-toggle { background: none; border: 0; color: var(--text); font-size: 1.9rem; line-height: 1; padding: 0 6px 0 0; }
 .nav-toggle:hover { color: var(--accent); }
 .nav-offcanvas { background: var(--surface); color: var(--text); border-right: 1px solid var(--line); max-width: 86vw; }
@@ -514,10 +513,6 @@ img { max-width: 100%; }
 .skip-link:focus { top: 0; }
 
 /* Selector de ubicacion */
-.nav-location { align-items: center; gap: 6px; color: var(--muted); font-size: .82rem; font-weight: 600; white-space: nowrap; max-width: 190px; }
-.nav-location span { overflow: hidden; text-overflow: ellipsis; }
-.nav-location:hover { color: var(--text); }
-.nav-location i { color: var(--accent); }
 .loc-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
 .loc-title { font-size: clamp(1.5rem, 3vw, 2rem); }
 .loc-field { margin-bottom: 18px; }
@@ -555,3 +550,33 @@ img { max-width: 100%; }
 .eyebrow-404 { color: var(--accent); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; font-size: .8rem; }
 .ask-whatsapp { border-color: rgba(37, 211, 102, .45); }
 .ask-whatsapp:hover { border-color: #25d366; color: #25d366; }
+
+/* ==========================================================================
+   Mejoras v7: el encabezado de escritorio queda exactamente como el original
+   (Catalogo / Todo, buscador, sesion y carrito). El boton de menu y el panel
+   lateral solo existen en celular (< 992 px).
+   ========================================================================== */
+
+/* ==========================================================================
+   Mejoras v8: portada en capas apiladas. El banner se queda fijo, cada
+   seccion sube por encima de la anterior y la que queda cubierta se apaga
+   y se desatura. Solo en pantallas grandes (992 px o mas), solo si la
+   persona no pidio reducir animaciones y solo cuando home.js ya calculo las
+   posiciones (clase "stack-ready"). Para desactivarlo: quita la clase
+   "home-reveal" del <div> principal en core/templates/core/home.html.
+   ========================================================================== */
+:root { --header-h: 70px; }
+.stack-shade { display: none; }
+@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+    .home-reveal .hero { max-height: calc(100vh - var(--header-h) - 64px); }
+    :where(.home-reveal.stack-ready > .stack-panel) { background-color: var(--bg); }
+    .home-reveal.stack-ready > .stack-panel {
+        position: sticky;                     /* "top" lo calcula home.js segun la altura de cada capa */
+        filter: saturate(calc(1 - var(--cover, 0) * .8));
+    }
+    .home-reveal.stack-ready > .stack-panel + .stack-panel { box-shadow: 0 -28px 60px rgba(0, 0, 0, .65); }
+    .home-reveal.stack-ready > .stack-panel > .stack-shade {
+        display: block; position: absolute; inset: 0; z-index: 40; pointer-events: none;
+        background: var(--bg); opacity: calc(var(--cover, 0) * .88);
+    }
+}
