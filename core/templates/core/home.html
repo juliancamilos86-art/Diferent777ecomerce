@@ -56,7 +56,28 @@
 </section>
 {% endif %}
 
-<!-- Capa 2: beneficios, medios de pago y categorias -->
+{% if destacados %}
+<!-- Capa 2: fichas de productos a todo el ancho (sin espacios), como la fila del video de referencia -->
+<div class="stack-panel feature-panel">
+    <h2 class="visually-hidden">Productos destacados</h2>
+    <div class="feature-tiles cols-{{ destacados_cols }}">
+        {% for product in destacados %}
+        <a class="feature-tile" href="{{ product.get_absolute_url }}">
+            <span class="feature-tile__media">
+                {% with img=product.default_color %}<img src="{{ img.image.url }}" alt="{{ product.name }}" loading="{% if forloop.counter > 4 %}lazy{% else %}eager{% endif %}">{% endwith %}
+                {% if product.has_discount %}<span class="feature-tile__badge">Oferta -{{ product.discount_percent }}%</span>{% endif %}
+            </span>
+            <span class="feature-tile__caption">
+                <span class="feature-tile__name">{{ product.name }}</span>
+                <span class="feature-tile__price">{% if product.has_discount %}<s>{{ product.price|cop }}</s>{% endif %}{{ product.current_price|cop }}</span>
+            </span>
+        </a>
+        {% endfor %}
+    </div>
+</div><!-- /capa 2 -->
+{% endif %}
+
+<!-- Capa 3: beneficios, medios de pago y categorias -->
 <div class="stack-panel">
 <!-- BENEFICIOS -->
 <section class="benefits">
@@ -105,9 +126,9 @@
     </div>
 </section>
 
-</div><!-- /capa 2 -->
+</div><!-- /capa 3 -->
 
-<!-- Capa 3: ofertas -->
+<!-- Capa 4: ofertas -->
 <!-- OFERTAS -->
 {% if offers %}
 <section class="band section stack-panel">
@@ -136,7 +157,7 @@
 </section>
 {% endif %}
 
-<!-- Capa 4: banners promocionales y catalogo -->
+<!-- Capa 5: banners promocionales y catalogo -->
 <div class="stack-panel">
 <!-- BANNERS PROMOCIONALES -->
 <section class="container section">
@@ -179,9 +200,9 @@
 </section>
 {% endif %}
 
-</div><!-- /capa 4 -->
+</div><!-- /capa 5 -->
 
-<!-- Capa 5: testimonio -->
+<!-- Capa 6: testimonio -->
 <!-- TEXTO DESTACADO / COMUNIDAD -->
 {% if config.testimonio_texto or not config %}
 <section class="quote stack-panel">
@@ -194,7 +215,7 @@
 {% endif %}
 
 <!-- INSPIRACION -->
-<!-- Capa 6: inspiracion -->
+<!-- Capa 7: inspiracion -->
 {% if inspiracion %}
 <div class="stack-panel">
 <section class="container section">
@@ -213,12 +234,12 @@
         {% endfor %}
     </div>
 </section>
-</div><!-- /capa 6 -->
+</div><!-- /capa 7 -->
 {% endif %}
 
 
 
-<!-- Capa 7: guias, alto volumen y llamado final -->
+<!-- Capa 8: guias, alto volumen y llamado final -->
 <div class="stack-panel">
 <!-- GUIAS -->
 <section class="container section">
@@ -258,7 +279,7 @@
     </div>
 </section>
 
-</div><!-- /capa 7 -->
+</div><!-- /capa 8 -->
 </div><!-- /home-reveal -->
 
 <div id="lightbox" class="lightbox" role="dialog" aria-label="Imagen ampliada">

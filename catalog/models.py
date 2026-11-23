@@ -45,6 +45,10 @@ class Product(models.Model):
         "Precio de oferta", max_digits=12, decimal_places=2, null=True, blank=True
     )
     is_active = models.BooleanField("Activo", default=True)
+    destacado = models.BooleanField(
+        "Destacado en la portada", default=False,
+        help_text="Aparece en la fila de fichas que sube sobre el banner de la portada.",
+    )
     created_at = models.DateTimeField("Creado", auto_now_add=True)
 
     class Meta:
@@ -103,7 +107,8 @@ class Product(models.Model):
 
     @property
     def default_color(self):
-        return self.colors.filter(is_default=True).first() or self.colors.first()
+        colors = list(self.colors.all())  # reutiliza el prefetch cuando existe (evita una consulta por producto)
+        return next((c for c in colors if c.is_default), colors[0] if colors else None)
 
     @property
     def average_rating(self):

@@ -45,9 +45,9 @@ class ProductColorAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("name", "category", "price", "is_on_offer", "is_active", "image_preview")
-    list_filter = ("category", "is_on_offer", "is_active")
-    list_editable = ("is_on_offer", "is_active")
+    list_display = ("name", "category", "price", "is_on_offer", "destacado", "is_active", "image_preview")
+    list_filter = ("category", "is_on_offer", "destacado", "is_active")
+    list_editable = ("is_on_offer", "destacado", "is_active")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ProductColorInline, ProductSizeInline]
     search_fields = ("name", "description")
