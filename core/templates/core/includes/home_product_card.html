@@ -1,19 +1,25 @@
 {% with img=product.default_color %}
-<div class="col-6 col-md-4 col-lg-3" data-cat="{{ product.category.slug }}">
-    <article class="product-card">
-        <a href="{{ product.get_absolute_url }}" class="product-card__media" aria-label="{{ product.name }}">
-            {% if img %}<img src="{{ img.image.url }}" alt="{{ product.name }}" loading="lazy">{% endif %}
-            {% if product.has_discount %}<span class="product-card__badge">Oferta -{{ product.discount_percent }}%</span>{% endif %}
-        </a>
-        <div class="product-card__body">
-            <p class="product-card__cat">{{ product.category.name }}</p>
-            <h3 class="product-card__name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
-            <div class="price-row">
-                {% if product.has_discount %}<span class="price--old">{{ product.price|cop }}</span>{% endif %}
-                <span class="price{% if product.has_discount %} price--offer{% endif %}">{{ product.current_price|cop }}</span>
-            </div>
-            <a href="{{ product.get_absolute_url }}" class="btn btn-accent w-100 mt-2 rounded-pill">Comprar</a>
+<article class="ptile" data-cat="{{ product.category.slug }}">
+    <a href="{{ product.get_absolute_url }}#comprar" class="ptile__quick" aria-label="Elegir talla de {{ product.name }}"><i class="bi bi-bag"></i></a>
+    <a href="{{ product.get_absolute_url }}" class="ptile__media" aria-label="{{ product.name }}" tabindex="-1">
+        {% if img %}
+            <img src="{{ img.image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async">
+            {% with alt=img.gallery.all|first %}{% if alt %}<img class="ptile__img--alt" src="{{ alt.image.url }}" alt="" loading="lazy" decoding="async">{% endif %}{% endwith %}
+        {% endif %}
+        {% if product.has_discount %}<span class="product-card__badge" style="position:absolute; top:12px; left:12px; z-index:2;">Oferta -{{ product.discount_percent }}%</span>{% endif %}
+    </a>
+    <div class="ptile__caption">
+        <span class="ptile__meta">{{ product.category.name }}</span>
+        <a href="{{ product.get_absolute_url }}" class="ptile__name">{{ product.name }}</a>
+        <div class="ptile__price">
+            {% if product.has_discount %}
+                <span class="ptile__sale">{{ product.current_price|cop }} -{{ product.discount_percent }}%</span>
+                <s>{{ product.price|cop }}</s>
+            {% else %}
+                <span>{{ product.price|cop }}</span>
+            {% endif %}
         </div>
-    </article>
-</div>
+        <a href="{{ product.get_absolute_url }}" class="btn btn-accent w-100 mt-2 rounded-pill" style="font-size: 0.85rem; padding: 0.5rem;">Comprar</a>
+    </div>
+</article>
 {% endwith %}
