@@ -1,34 +1,41 @@
 {% extends "base.html" %}
 
-{% block title %}Catálogo - {{ site_name }}{% endblock %}
+{% block title %}Cat?logo - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="container section pt-0">
-    <header class="page-head text-center mb-4">
-        <span class="eyebrow">Catálogo</span>
-        <h1 class="section-title title-rgb">Nuestras categorías</h1>
-        <p class="text-muted">Explora cada línea y encuentra tu próximo outfit.</p>
-    </header>
+<section class="section pt-0">
+    <div class="container">
+        <header class="page-head text-center mb-4 mt-4">
+            <span class="eyebrow">Cat?logo</span>
+            <h1 class="section-title title-rgb">Nuestras categor?as</h1>
+            <p class="text-muted">Explora cada l?nea y encuentra tu pr?ximo outfit.</p>
+        </header>
+    </div>
 
     {% if categories %}
-    <div class="row g-4 justify-content-center">
+    <div class="cat-grid">
         {% for category in categories %}
-        <div class="col-6 col-md-4 col-lg-3">
-            <a href="{{ category.get_absolute_url }}" class="cat-card" aria-label="Ver {{ category.name }}">
-                <div class="cat-card__media">
-                    {% if category.icon %}<img src="{{ category.icon.url }}" alt="{{ category.name }}" loading="lazy" decoding="async">{% else %}<i class="bi bi-grid"></i>{% endif %}
-                </div>
-                <div class="cat-card__body">
-                    <h2 class="cat-card__name">{{ category.name }}</h2>
-                    <span class="link-accent">Ver colección →</span>
-                </div>
-            </a>
-        </div>
+        <a href="{{ category.get_absolute_url }}" class="cat-tile" aria-label="Ver {{ category.name }}">
+            {% if category.icon %}
+                <img src="{{ category.icon.url }}" alt="{{ category.name }}" loading="lazy" decoding="async">
+            {% else %}
+                <div class="cat-tile__placeholder"><i class="bi bi-grid"></i></div>
+            {% endif %}
+            <div class="cat-tile__info">
+                <h2 class="cat-tile__name">{{ category.name }}</h2>
+                <span class="cat-tile__link">Ver colecci?n &rarr;</span>
+            </div>
+        </a>
         {% endfor %}
     </div>
     {% else %}
-    <p class="text-center text-muted py-5">Pronto publicaremos nuestras categorías.</p>
+    <div class="container">
+        <p class="text-center text-muted py-5">Pronto publicaremos nuestras categor?as.</p>
+    </div>
     {% endif %}
-    <div class="text-center mt-5"><a href="{% url 'catalog:product_search' %}" class="btn btn-ghost rounded-pill px-5">Ver todas las prendas</a></div>
+
+    <div class="container">
+        <div class="text-center mt-5"><a href="{% url 'catalog:product_search' %}" class="btn btn-ghost rounded-pill px-5">Ver todas las prendas</a></div>
+    </div>
 </section>
 {% endblock %}
