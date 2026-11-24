@@ -160,14 +160,14 @@
 <!-- Capa 5: banners promocionales y catalogo -->
 <div class="stack-panel">
 <!-- BANNERS PROMOCIONALES -->
-<section class="container section">
-    <div class="row g-4">
+<section class="section pt-0">
+    <div class="promo-grid">
         {% for b in promos %}
-        <div class="col-lg-6">
+        <div class="promo-item">
             <div class="promo{% if b.imagen_url %} has-img{% endif %}"{% if b.imagen_url %} style="--promo-img: url('{{ b.imagen_url }}');"{% endif %}>
                 <div>
                     <h3 class="mb-2">{{ b.titulo }}</h3>
-                    {% if b.texto %}<p class="mb-4" style="max-width:420px;">{{ b.texto }}</p>{% endif %}
+                    {% if b.texto %}<p class="" style="max-width:420px;">{{ b.texto }}</p>{% endif %}
                     <a href="{{ b.boton_url }}" class="btn btn-accent rounded-pill px-4">{{ b.boton_texto }}</a>
                 </div>
             </div>
@@ -218,14 +218,14 @@
 <!-- Capa 7: inspiracion -->
 {% if inspiracion %}
 <div class="stack-panel">
-<section class="container section">
+<section class="section pt-0">
     <div class="text-center mb-5">
         <h2 class="section-title title-rgb">{{ config.inspiracion_titulo|default:"Inspírate" }}</h2>
         <p class="text-muted">{{ config.inspiracion_texto }}</p>
     </div>
-    <div class="row g-4 justify-content-center">
+    <div class="ideas-grid">
         {% for img in inspiracion %}
-        <div class="col-md-4">
+        <div class="idea-item">
             <div class="inspire" data-src="{{ img.url }}" role="button" tabindex="0" aria-label="Ampliar imagen {{ forloop.counter }}">
                 <img src="{{ img.url }}" alt="Inspiración {{ forloop.counter }}" loading="lazy">
                 <div class="inspire__overlay"><i class="bi bi-zoom-in"></i></div>

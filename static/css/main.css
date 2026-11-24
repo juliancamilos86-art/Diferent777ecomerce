@@ -670,3 +670,18 @@ img { max-width: 100%; }
 .cat-tile__name { color: #fff; font-size: .85rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 4px; }
 .cat-tile__link { color: var(--accent); font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
 @media (max-width: 991px) { .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* ==========================================================================
+   Mejoras v12: Banners y Ideas a todo el ancho (sin cortes)
+   ========================================================================== */
+.promo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; width: 100%; }
+.promo-item { width: 100%; }
+.promo-item > div { border-radius: 0 !important; height: 100%; }
+@media (max-width: 768px) { .promo-grid { grid-template-columns: 1fr; } }
+
+.ideas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; width: 100%; }
+.idea-item { width: 100%; }
+.idea-item > div { border-radius: 0 !important; height: 100%; }
+@media (max-width: 991px) { .ideas-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 576px) { .ideas-grid { grid-template-columns: 1fr; } }
