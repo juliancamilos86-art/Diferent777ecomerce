@@ -38,15 +38,21 @@
         var hh = headerHeight(), vh = window.innerHeight;
         for (var i = 0; i < panels.length; i++) {
             var next = panels[i + 1];
-            var c = next ? coverage(panels[i].getBoundingClientRect(), next.getBoundingClientRect().top, hh, vh) : 0;
+            var rect = panels[i].getBoundingClientRect();
+            var nextTop = next ? next.getBoundingClientRect().top : Infinity;
+            var c = next ? coverage(rect, nextTop, hh, vh) : 0;
+            // Pixeles de esta capa que la siguiente ya tapa: se recortan para que la siguiente
+            // pueda ser transparente y dejar ver las particulas del fondo.
+            var covered = next ? Math.min(rect.height, Math.max(0, rect.bottom - nextTop)) : 0;
             panels[i].style.setProperty("--cover", c.toFixed(3));
+            panels[i].style.setProperty("--clip", Math.ceil(covered) + "px");
         }
     }
 
     function layout() {
         if (!mq.matches) {
             root.classList.remove("stack-ready");
-            panels.forEach(function (p) { p.style.top = ""; p.style.removeProperty("--cover"); });
+            panels.forEach(function (p) { p.style.top = ""; p.style.removeProperty("--cover"); p.style.removeProperty("--clip"); });
             return;
         }
         var hh = headerHeight(), vh = window.innerHeight;

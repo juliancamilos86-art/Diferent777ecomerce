@@ -276,3 +276,25 @@ class Promotion(models.Model):
     def is_running(self):
         now = timezone.now()
         return self.is_active and self.starts_at <= now <= self.ends_at
+
+
+def attach_promotions(products):
+    """
+    Calcula la mejor promocion vigente de TODOS los productos con una sola consulta
+    y la deja en cada instancia (la misma que usa Product.best_promotion).
+    Se usa en los listados para no hacer una consulta por producto.
+    """
+    products = list(products)
+    now = timezone.now()
+    promos = list(
+        Promotion.objects.filter(is_active=True, starts_at__lte=now, ends_at__gte=now)
+        .prefetch_related("products", "categories")
+        .order_by("-percent")
+    )
+    reach = [({p.id for p in promo.products.all()}, {c.id for c in promo.categories.all()}) for promo in promos]
+    for product in products:
+        product._best_promo = next(
+            (promo for promo, (pids, cids) in zip(promos, reach) if product.id in pids or product.category_id in cids),
+            None,
+        )
+    return products

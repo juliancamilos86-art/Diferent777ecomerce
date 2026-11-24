@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from catalog.models import Banner, Category, Product, Promotion
+from catalog.models import Banner, Category, Product, Promotion, attach_promotions
 
 from .models import BannerPromo, ConfiguracionSitio, PaginaInformativa, Suscriptor, TarjetaGuia
 
@@ -80,7 +80,7 @@ def home(request):
     config = ConfiguracionSitio.objects.first()
 
     # Productos con descuento vigente (oferta manual o promocion por fechas)
-    productos = list(Product.objects.filter(is_active=True).select_related("category").prefetch_related("colors"))
+    productos = attach_promotions(Product.objects.filter(is_active=True).select_related("category").prefetch_related("colors"))
     offers = [p for p in productos if p.has_discount][:8]
     ids_ofertas = {p.id for p in offers}
     nuevos = [p for p in sorted(productos, key=lambda p: p.created_at, reverse=True) if p.id not in ids_ofertas][:8]
