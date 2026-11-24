@@ -163,7 +163,7 @@ class ExtrasTests(TestCase):
         self.assertLess(fila.index("Camiseta C"), fila.index("Camiseta A"))   # destacado primero
         # la fila va justo despues del banner: antes de beneficios y de las categorias
         self.assertLess(h.index("feature-tiles"), h.index('class="benefits"'))
-        self.assertLess(h.index("feature-tiles"), h.index("cat-card"))
+        self.assertLess(h.index("feature-tiles"), h.index("cat-tile"))
 
     def test_featured_tiles_use_complete_rows_of_four(self):
         for i in range(5):
