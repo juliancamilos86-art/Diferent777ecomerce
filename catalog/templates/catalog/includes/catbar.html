@@ -1,0 +1,24 @@
+<!-- Barra fija bajo el encabezado: ordenar, categorias y tamano de la cuadricula -->
+<div class="cat-bar">
+    <div class="cat-bar__inner">
+        <form method="get" class="cat-bar__sort">
+            {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+            <label for="orden">Ordenar</label>
+            <select id="orden" name="orden" data-autosubmit aria-label="Ordenar prendas">
+                {% for key, item in ordenes.items %}<option value="{{ key }}"{% if key == orden %} selected{% endif %}>{{ item.1 }}</option>{% endfor %}
+            </select>
+            <noscript><button class="btn btn-sm btn-accent" type="submit">Aplicar</button></noscript>
+        </form>
+
+        <nav class="cat-bar__tabs" aria-label="Categorías">
+            <a href="{% url 'catalog:product_search' %}"{% if not active %} class="is-active" aria-current="page"{% endif %}>Ver todo</a>
+            {% for c in todas_categorias %}<a href="{{ c.get_absolute_url }}"{% if c.slug == active %} class="is-active" aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
+        </nav>
+
+        <div class="cat-bar__view" role="group" aria-label="Tamaño de las fichas">
+            <span>Vista</span>
+            <button type="button" data-cols-more aria-label="Fichas más pequeñas (más columnas)">&minus;</button>
+            <button type="button" data-cols-less aria-label="Fichas más grandes (menos columnas)">+</button>
+        </div>
+    </div>
+</div>

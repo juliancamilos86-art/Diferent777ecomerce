@@ -14,3 +14,13 @@
 document.querySelectorAll("select[data-autosubmit]").forEach(function (sel) {
     sel.addEventListener("change", function () { sel.form.submit(); });
 });
+
+// Boton "volver arriba": aparece al bajar y sube suavemente.
+(function () {
+    var btn = document.querySelector("[data-back-top]");
+    if (!btn) return;
+    var onScroll = function () { btn.classList.toggle("is-visible", window.scrollY > 700); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    btn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    onScroll();
+})();

@@ -173,6 +173,73 @@ class ExtrasTests(TestCase):
         self.assertIn("feature-tiles cols-4", h)
         self.assertEqual(fila.count('class="feature-tile"'), 4)   # 5 productos -> una fila completa de 4
 
+    def test_category_page_full_width_grid_and_bar(self):
+        call_command("seed_tienda")
+        make_product("Camiseta Uno")
+        make_product("Camiseta Dos", price="90000")
+        r = self.client.get("/catalogo/camisetas/")
+        h = r.content.decode()
+        self.assertContains(r, "tile-grid")
+        self.assertContains(r, "cat-bar")
+        self.assertContains(r, "data-cols-more")
+        self.assertContains(r, "data-cols-less")
+        self.assertContains(r, 'class="is-active" aria-current="page">Camisetas')   # categoria activa en la barra
+        self.assertContains(r, "Ver todo")
+        self.assertContains(r, "Hoodies")                                            # las demas categorias tambien
+        self.assertEqual(h.count('class="ptile"'), 2)
+        self.assertContains(r, "$90.000")
+        self.assertContains(r, "#comprar")                                            # icono rapido a la ficha
+        self.assertContains(self.client.get("/catalogo/buscar/?q=uno"), "Camiseta Uno")
+
+    def test_tile_shows_discount_and_alt_photo(self):
+        from catalog.models import ProductGalleryImage
+        p = make_product("Hoodie Oferta", price="100000")
+        p.is_on_offer = True
+        p.offer_price = Decimal("70000")
+        p.save()
+        ProductGalleryImage.objects.create(color=p.default_color, image="alt1")
+        h = self.client.get("/catalogo/camisetas/").content.decode()
+        self.assertIn("-30%", h)
+        self.assertIn("$70.000", h)
+        self.assertIn("ptile__img--alt", h)
+
+    def test_listing_does_not_query_per_product(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        for i in range(12):
+            make_product(f"Prenda {i}")
+        with CaptureQueriesContext(connection) as q:
+            self.client.get("/catalogo/camisetas/")
+        self.assertLess(len(q), 25, f"demasiadas consultas: {len(q)}")
+
+    def test_attach_promotions_matches_property(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from catalog.models import Promotion, attach_promotions
+        a = make_product("Con promo")
+        b = Product.objects.create(category=Category.objects.create(name="Otra", slug="otra"), name="Sin promo", slug="sin-promo", price=Decimal("50000"))
+        now = timezone.now()
+        promo = Promotion.objects.create(name="Semana", percent=20, starts_at=now - timedelta(days=1), ends_at=now + timedelta(days=1), is_active=True)
+        promo.categories.add(a.category)
+        esperado = {p.id: (Product.objects.get(id=p.id).best_promotion) for p in (a, b)}
+        for p in attach_promotions(Product.objects.all()):
+            self.assertEqual(p.best_promotion, esperado[p.id])
+        self.assertEqual(Product.objects.get(id=a.id).current_price, Decimal("64000"))   # 80.000 con 20% de descuento
+
+    def test_particles_and_back_to_top(self):
+        h = self.client.get("/").content.decode()
+        self.assertIn('id="tsparticles"', h)
+        self.assertIn("@tsparticles/slim@3.9.1/tsparticles.slim.bundle.min.js", h)   # version fija que existe
+        self.assertIn("data-back-top", h)
+        self.assertIn("js/particles.js", h)
+
+    def test_stacked_layers_are_transparent_so_particles_show(self):
+        import pathlib
+        css = pathlib.Path("static/css/main.css").read_text(encoding="utf-8")
+        self.assertNotIn(":where(.home-reveal.stack-ready > .stack-panel) { background-color", css)
+        self.assertIn("clip-path: inset(-80px 0 var(--clip, 0px) 0)", css)
+        self.assertIn("--clip", pathlib.Path("static/js/stack.js").read_text(encoding="utf-8"))
+
     def test_desktop_header_is_original(self):
         call_command("seed_tienda")
         h = self.client.get("/").content.decode()

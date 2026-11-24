@@ -37,7 +37,7 @@
 
         {% if product.description %}<p class="pd__desc mb-4">{{ product.description }}</p>{% endif %}
 
-        <form action="{% url 'orders:add_to_cart' product.id %}" method="post" class="buy-box">
+        <form action="{% url 'orders:add_to_cart' product.id %}" method="post" class="buy-box" id="comprar">
             {% csrf_token %}
 
             {% if colores %}
