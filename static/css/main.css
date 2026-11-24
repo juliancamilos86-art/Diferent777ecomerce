@@ -654,3 +654,19 @@ img { max-width: 100%; }
 .back-top { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 1.2rem; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .25s, transform .25s, background .2s; }
 .back-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }
 .back-top:hover { background: var(--accent); color: var(--accent-ink); }
+
+
+/* ==========================================================================
+   Mejoras v11: Categorias a todo el ancho (estilo Bershka)
+   ========================================================================== */
+.cat-section { padding: 40px 0 0; width: 100%; }
+.cat-head { padding: 0 24px 30px; }
+.cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+.cat-tile { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; background: var(--surface-2); }
+.cat-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
+.cat-tile:hover img { transform: scale(1.04); }
+.cat-tile__placeholder { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 3rem; color: var(--muted); background: var(--surface); }
+.cat-tile__info { position: absolute; bottom: 0; left: 0; right: 0; padding: 40px 16px 24px; background: linear-gradient(transparent, rgba(5,5,10,.95)); text-align: center; pointer-events: none; }
+.cat-tile__name { color: #fff; font-size: .85rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 4px; }
+.cat-tile__link { color: var(--accent); font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+@media (max-width: 991px) { .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

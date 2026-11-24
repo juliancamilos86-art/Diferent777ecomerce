@@ -102,31 +102,31 @@
 </section>
 
 <!-- CATEGORIAS -->
-<section class="container section">
-    <div class="text-center mb-5">
-        <h2 class="section-title title-rgb">{{ config.categorias_titulo|default:"Nuestras Categorías" }}</h2>
-        <p class="text-muted">{{ config.categorias_subtitulo|default:"Explora cada línea y encuentra tu próximo outfit." }}</p>
-    </div>
-    <div class="row g-4 justify-content-center">
-        {% for category in categories %}
-        <div class="col-6 col-md-4 col-lg-3">
-            <a href="{{ category.get_absolute_url }}" class="cat-card">
-                <div class="cat-card__media">
-                    {% if category.icon %}<img src="{{ category.icon.url }}" alt="{{ category.name }}" loading="lazy">{% else %}<i class="bi bi-grid"></i>{% endif %}
-                </div>
-                <div class="cat-card__body">
-                    <h3 class="cat-card__name">{{ category.name }}</h3>
-                    <span class="link-accent">Ver colección →</span>
+    <section class="cat-section">
+        <div class="cat-head text-center">
+            <h2 class="section-title title-rgb">{{ config.categorias_titulo|default:"Nuestras Categor?as" }}</h2>
+            <p class="text-muted">{{ config.categorias_subtitulo|default:"Explora cada l?nea y encuentra tu pr?ximo outfit." }}</p>
+        </div>
+        <div class="cat-grid">
+            {% for category in categories %}
+            <a href="{{ category.get_absolute_url }}" class="cat-tile">
+                {% if category.icon %}
+                    <img src="{{ category.icon.url }}" alt="{{ category.name }}" loading="lazy">
+                {% else %}
+                    <div class="cat-tile__placeholder"><i class="bi bi-grid"></i></div>
+                {% endif %}
+                <div class="cat-tile__info">
+                    <h3 class="cat-tile__name">{{ category.name }}</h3>
+                    <span class="cat-tile__link">Ver colecci?n &rarr;</span>
                 </div>
             </a>
+            {% empty %}
+            <div class="w-100 text-center py-5"><p class="text-muted">Pronto publicaremos nuestras categor?as.</p></div>
+            {% endfor %}
         </div>
-        {% empty %}
-        <p class="text-center text-muted">Pronto publicaremos nuestras categorías.</p>
-        {% endfor %}
-    </div>
-</section>
+    </section>
 
-</div><!-- /capa 3 -->
+    </div><!-- /capa 3 -->
 
 <!-- Capa 4: ofertas -->
 <!-- OFERTAS -->
