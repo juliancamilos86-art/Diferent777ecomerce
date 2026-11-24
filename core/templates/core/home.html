@@ -181,21 +181,23 @@
 <section class="band section" id="catalogo">
     <div class="container">
         <div class="mb-4">
-            <h2 class="section-title title-rgb">{{ config.nuevos_titulo|default:"Recién llegados" }}</h2>
-            <p class="text-muted mb-0">{{ config.nuevos_subtitulo|default:"Las últimas prendas de nuestro catálogo." }}</p>
+            <h2 class="section-title title-rgb">{{ config.nuevos_titulo|default:"Reci?n llegados" }}</h2>
+            <p class="text-muted mb-0">{{ config.nuevos_subtitulo|default:"Las ?ltimas prendas de nuestro cat?logo." }}</p>
         </div>
         {% if cats_catalogo|length > 1 %}
-        <div class="cat-tabs" role="tablist" aria-label="Filtrar por categoría">
+        <div class="cat-tabs" role="tablist" aria-label="Filtrar por categor?a">
             <button type="button" class="cat-tab is-active" data-cat-tab="todo">Todo</button>
             {% for c in cats_catalogo %}<button type="button" class="cat-tab" data-cat-tab="{{ c.slug }}">{{ c.name }}</button>{% endfor %}
         </div>
         {% endif %}
-        <div class="row g-3 g-lg-4" data-cat-grid>
-            {% for product in catalogo %}{% include "core/includes/home_product_card.html" %}{% endfor %}
-        </div>
-        <div class="text-center mt-5">
-            <a href="{% url 'catalog:product_search' %}" class="btn btn-ghost rounded-pill px-5">Ver todas las prendas</a>
-        </div>
+    </div>
+
+    <div class="tile-grid" data-cat-grid style="--cols: 4;">
+        {% for product in catalogo %}{% include "core/includes/home_product_card.html" %}{% endfor %}
+    </div>
+
+    <div class="container text-center mt-5">
+        <a href="{% url 'catalog:product_search' %}" class="btn btn-ghost rounded-pill px-5">Ver todas las prendas</a>
     </div>
 </section>
 {% endif %}
