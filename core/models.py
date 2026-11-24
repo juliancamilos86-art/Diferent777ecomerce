@@ -90,6 +90,12 @@ class ConfiguracionSitio(models.Model):
         help_text="Texto libre o tabla simple (una fila por línea). Si lo dejas vacío, el enlace no se muestra.",
     )
 
+    # --- Medios de pago que se muestran (portada y pie), separados por coma ---
+    medios_pago = models.TextField(
+        "Medios de pago", default="Addi, Sistecrédito, Tarjeta crédito / débito, PSE, Pago con asesor",
+        help_text="Separados por coma. Escribe solo los que realmente aceptas.",
+    )
+
     # --- Datos de la empresa (pie de pagina; se muestran solo si los llenas) ---
     empresa_razon_social = models.CharField("Razon social", max_length=150, blank=True)
     empresa_nit = models.CharField("NIT", max_length=30, blank=True)
@@ -101,6 +107,9 @@ class ConfiguracionSitio(models.Model):
 
     def __str__(self):
         return "Configuración General"
+
+
+MEDIOS_PAGO_DEFECTO = "Addi, Sistecrédito, Tarjeta crédito / débito, PSE, Pago con asesor"
 
 
 class BannerPromo(models.Model):

@@ -37,7 +37,7 @@
 
         {% if product.description %}<p class="pd__desc mb-4">{{ product.description }}</p>{% endif %}
 
-        <form action="{% url 'orders:add_to_cart' product.id %}" method="post" class="buy-box">
+        <form action="{% url 'orders:add_to_cart' product.id %}" method="post" class="buy-box" id="comprar">
             {% csrf_token %}
 
             {% if colores %}
@@ -82,6 +82,14 @@
                 <button type="submit" class="btn btn-accent btn-lg flex-grow-1">Agregar al carrito</button>
             </div>
         </form>
+
+        {% if site_whatsapp_number %}
+        {% with base="Hola, quiero información sobre "|add:product.name %}{% with msg=base|add:" - "|add:request.build_absolute_uri %}
+        <a href="https://wa.me/{{ site_whatsapp_number }}?text={{ msg|urlencode }}" target="_blank" rel="noopener" class="btn btn-ghost w-100 mt-3 ask-whatsapp">
+            <i class="bi bi-whatsapp me-2"></i>Preguntar por esta prenda
+        </a>
+        {% endwith %}{% endwith %}
+        {% endif %}
 
         <ul class="trust-list">
             <li><i class="bi bi-truck"></i>Envíos a todo el país</li>

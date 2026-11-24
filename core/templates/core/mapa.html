@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Mapa del sitio - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <div class="text-center mb-5">
+        <h1 class="section-title title-rgb">Mapa del sitio</h1>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <h2 class="h5">Tienda</h2>
+            <ul class="sitemap-list">
+                <li><a href="{% url 'core:home' %}">Inicio</a></li>
+                <li><a href="{% url 'catalog:category_list' %}">Catálogo</a></li>
+                <li><a href="{% url 'catalog:product_search' %}">Todas las prendas</a></li>
+                <li><a href="{% url 'core:ubicacion' %}">Selecciona tu ubicación</a></li>
+                <li><a href="{% url 'accounts:login' %}">Iniciar sesión</a></li>
+                <li><a href="{% url 'accounts:signup' %}">Crear cuenta</a></li>
+            </ul>
+            <h2 class="h5 mt-4">Información</h2>
+            <ul class="sitemap-list">
+                {% for p in paginas %}<li><a href="{{ p.get_absolute_url }}">{{ p.titulo }}</a></li>{% endfor %}
+            </ul>
+        </div>
+        <div class="col-md-8">
+            <h2 class="h5">Categorías y prendas</h2>
+            {% for c in categorias %}
+            <h3 class="h6 mt-3"><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></h3>
+            <ul class="sitemap-list">
+                {% for p in productos %}{% if p.category_id == c.id %}<li><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></li>{% endif %}{% endfor %}
+            </ul>
+            {% empty %}<p class="text-muted">Pronto publicaremos nuestro catálogo.</p>{% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

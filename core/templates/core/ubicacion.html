@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Selecciona tu ubicación - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <form method="post" class="loc-grid" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="panel p-4 p-md-5">
+            <h1 class="loc-title">Selecciona tu ubicación</h1>
+            <p class="text-muted">Así te mostramos tu zona de envío en toda la tienda.</p>
+
+            <div class="loc-field">
+                <label for="departamento">Departamento</label>
+                <select id="departamento" name="departamento" class="form-select form-select-lg" required>
+                    <option value="" disabled{% if not actual.departamento %} selected{% endif %}>Elige tu departamento</option>
+                    {% for d in departamentos %}<option value="{{ d }}"{% if d == actual.departamento %} selected{% endif %}>{{ d }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="loc-field">
+                <label for="ciudad">Ciudad o municipio</label>
+                <input id="ciudad" name="ciudad" type="text" maxlength="60" value="{{ actual.ciudad }}" class="form-control form-control-lg" placeholder="Ej: Facatativá" autocomplete="address-level2" required>
+            </div>
+        </div>
+
+        <div class="panel p-4 p-md-5">
+            <h2 class="loc-title">Tu selección</h2>
+            <dl class="loc-summary">
+                <div><dt>Mercado</dt><dd>Colombia</dd></div>
+                <div><dt>Idioma</dt><dd>Español</dd></div>
+                <div><dt>Moneda</dt><dd>Peso colombiano (COP)</dd></div>
+            </dl>
+            <label class="loc-remember">
+                <input type="checkbox" name="recordar" class="form-check-input" checked>
+                <span>Recordar mi selección</span>
+            </label>
+            <button type="submit" class="btn btn-accent btn-lg px-5 mt-3">Continuar</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

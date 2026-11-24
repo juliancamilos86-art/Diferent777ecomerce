@@ -21,6 +21,7 @@ def make_product(name="Camiseta 777", price="80000", sizes=("S", "M", "L"), colo
     return p
 
 
+@override_settings(SITE_WHATSAPP_NUMBER="")
 class StorefrontTests(TestCase):
     def test_home_renders_empty(self):
         r = self.client.get("/")
@@ -56,6 +57,221 @@ class StorefrontTests(TestCase):
         self.assertContains(self.client.get("/robots.txt"), "Sitemap")
 
 
+class ZonaGamerStructureTests(TestCase):
+    def test_nav_categories_credit_link_and_payment_methods(self):
+        call_command("seed_tienda")
+        r = self.client.get("/")
+        self.assertContains(r, "Compra a crédito")
+        self.assertContains(r, "/catalogo/camisetas/")
+        self.assertContains(r, "chip--addi")
+        self.assertContains(r, 'id="navMenu"')  # menu movil
+
+    def test_hero_tabs_and_label(self):
+        from catalog.models import Banner
+        Banner.objects.create(title="Pantalon Baggy", subtitle="x", etiqueta="MÁS VENDIDO", image="b1")
+        Banner.objects.create(title="Camisetas", image="b2", etiqueta="")
+        r = self.client.get("/")
+        self.assertContains(r, 'data-bs-slide-to="1"')
+        self.assertContains(r, "MÁS VENDIDO")
+        self.assertContains(r, "hero-tab")
+
+    def test_catalog_tabs_by_category(self):
+        make_product("Camiseta A")
+        cat2 = Category.objects.create(name="Hoodies", slug="hoodies")
+        p2 = Product.objects.create(category=cat2, name="Hoodie B", slug="hoodie-b", price=Decimal("120000"))
+        ProductColor.objects.create(product=p2, name="Negro", hex_code="#000", image="h", is_default=True)
+        r = self.client.get("/")
+        self.assertContains(r, 'data-cat-tab="hoodies"')
+        self.assertContains(r, 'data-cat="camisetas"')
+        self.assertContains(r, "Comprar")
+
+    def test_custom_payment_methods(self):
+        from core.models import ConfiguracionSitio
+        ConfiguracionSitio.objects.create(medios_pago="Addi, Mercado Pago")
+        r = self.client.get("/")
+        self.assertContains(r, "chip--mercado-pago")
+        self.assertNotContains(r, "Pago con asesor")
+
+
+@override_settings(SITE_WHATSAPP_NUMBER="")
+class ExtrasTests(TestCase):
+    def test_location_selector_saves_and_shows_in_header(self):
+        r = self.client.post("/ubicacion/", {"departamento": "Cundinamarca", "ciudad": "Facatativá", "recordar": "on", "next": "/catalogo/"})
+        self.assertRedirects(r, "/catalogo/", fetch_redirect_response=False)
+        self.assertEqual(self.client.session["ubicacion"], {"departamento": "Cundinamarca", "ciudad": "Facatativá"})
+        self.assertContains(self.client.get("/"), "Enviar a Facatativá")
+
+    def test_location_rejects_invalid_and_unsafe_next(self):
+        r = self.client.post("/ubicacion/", {"departamento": "Narnia", "ciudad": "X"})
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("ubicacion", self.client.session)
+        r = self.client.post("/ubicacion/", {"departamento": "Meta", "ciudad": "Villavicencio", "next": "https://malo.example/robo"})
+        self.assertRedirects(r, "/", fetch_redirect_response=False)
+
+    def test_location_page_renders(self):
+        r = self.client.get("/ubicacion/")
+        self.assertContains(r, "Selecciona tu ubicación")
+        self.assertContains(r, "Recordar mi selección")
+        self.assertContains(r, "Bogotá D.C.")
+
+    def test_cookie_banner_legal_bar_and_cookie_page(self):
+        call_command("seed_tienda")
+        r = self.client.get("/")
+        self.assertContains(r, 'id="cookieBanner"')
+        self.assertContains(r, "Configuración de cookies")
+        self.assertContains(r, "Mapa del sitio")
+        self.assertContains(r, "/p/politica-de-cookies/")
+        self.assertContains(self.client.get("/p/politica-de-cookies/"), "Cookies necesarias")
+
+    def test_sitemap_html_page(self):
+        make_product("Hoodie Neon")
+        r = self.client.get("/mapa-del-sitio/")
+        self.assertContains(r, "Hoodie Neon")
+
+    def test_home_stacked_layers_layout(self):
+        from catalog.models import Banner
+        call_command("seed_tienda")
+        Banner.objects.create(title="A", image="b1")
+        h = self.client.get("/").content.decode()
+        self.assertIn('class="home-reveal"', h)
+        inner = h.split('class="home-reveal"')[1].split("/home-reveal")[0]
+        # varias capas apiladas, la primera es el banner
+        self.assertGreaterEqual(inner.count("stack-panel"), 5)
+        self.assertIn('class="hero-slider stack-panel"', inner)
+        # position-relative de Bootstrap anularia el sticky
+        self.assertNotIn("position-relative", inner.split("stack-panel")[1].split("</section>")[0])
+        # el visor ampliado queda fuera del contenedor para que tape el encabezado
+        self.assertGreater(h.index('id="lightbox"'), h.index("/home-reveal"))
+        # contenedores balanceados
+        self.assertEqual(h.count("<div"), h.count("</div>"))
+        self.assertEqual(h.count("<section"), h.count("</section>"))
+        self.assertIn("js/stack.js", h)
+
+    def test_featured_product_tiles_row(self):
+        call_command("seed_tienda")
+        self.assertNotIn("feature-tiles", self.client.get("/").content.decode())  # sin productos no hay fila
+        make_product("Camiseta A")
+        make_product("Camiseta B")
+        c = make_product("Camiseta C")
+        make_product("Sin foto", colors=0)          # sin foto no entra
+        c.destacado = True
+        c.save()
+        h = self.client.get("/").content.decode()
+        fila = h[h.index("feature-tiles"):h.index("/capa 2")]
+        self.assertIn("feature-tiles cols-3", h)
+        self.assertNotIn("Sin foto", fila)
+        self.assertLess(fila.index("Camiseta C"), fila.index("Camiseta A"))   # destacado primero
+        # la fila va justo despues del banner: antes de beneficios y de las categorias
+        self.assertLess(h.index("feature-tiles"), h.index('class="benefits"'))
+        self.assertLess(h.index("feature-tiles"), h.index("cat-card"))
+
+    def test_featured_tiles_use_complete_rows_of_four(self):
+        for i in range(5):
+            make_product(f"Prenda {i}")
+        h = self.client.get("/").content.decode()
+        fila = h[h.index("feature-tiles"):h.index("/capa 2")]
+        self.assertIn("feature-tiles cols-4", h)
+        self.assertEqual(fila.count('class="feature-tile"'), 4)   # 5 productos -> una fila completa de 4
+
+    def test_category_page_full_width_grid_and_bar(self):
+        call_command("seed_tienda")
+        make_product("Camiseta Uno")
+        make_product("Camiseta Dos", price="90000")
+        r = self.client.get("/catalogo/camisetas/")
+        h = r.content.decode()
+        self.assertContains(r, "tile-grid")
+        self.assertContains(r, "cat-bar")
+        self.assertContains(r, "data-cols-more")
+        self.assertContains(r, "data-cols-less")
+        self.assertContains(r, 'class="is-active" aria-current="page">Camisetas')   # categoria activa en la barra
+        self.assertContains(r, "Ver todo")
+        self.assertContains(r, "Hoodies")                                            # las demas categorias tambien
+        self.assertEqual(h.count('class="ptile"'), 2)
+        self.assertContains(r, "$90.000")
+        self.assertContains(r, "#comprar")                                            # icono rapido a la ficha
+        self.assertContains(self.client.get("/catalogo/buscar/?q=uno"), "Camiseta Uno")
+
+    def test_tile_shows_discount_and_alt_photo(self):
+        from catalog.models import ProductGalleryImage
+        p = make_product("Hoodie Oferta", price="100000")
+        p.is_on_offer = True
+        p.offer_price = Decimal("70000")
+        p.save()
+        ProductGalleryImage.objects.create(color=p.default_color, image="alt1")
+        h = self.client.get("/catalogo/camisetas/").content.decode()
+        self.assertIn("-30%", h)
+        self.assertIn("$70.000", h)
+        self.assertIn("ptile__img--alt", h)
+
+    def test_listing_does_not_query_per_product(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        for i in range(12):
+            make_product(f"Prenda {i}")
+        with CaptureQueriesContext(connection) as q:
+            self.client.get("/catalogo/camisetas/")
+        self.assertLess(len(q), 25, f"demasiadas consultas: {len(q)}")
+
+    def test_attach_promotions_matches_property(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from catalog.models import Promotion, attach_promotions
+        a = make_product("Con promo")
+        b = Product.objects.create(category=Category.objects.create(name="Otra", slug="otra"), name="Sin promo", slug="sin-promo", price=Decimal("50000"))
+        now = timezone.now()
+        promo = Promotion.objects.create(name="Semana", percent=20, starts_at=now - timedelta(days=1), ends_at=now + timedelta(days=1), is_active=True)
+        promo.categories.add(a.category)
+        esperado = {p.id: (Product.objects.get(id=p.id).best_promotion) for p in (a, b)}
+        for p in attach_promotions(Product.objects.all()):
+            self.assertEqual(p.best_promotion, esperado[p.id])
+        self.assertEqual(Product.objects.get(id=a.id).current_price, Decimal("64000"))   # 80.000 con 20% de descuento
+
+    def test_particles_and_back_to_top(self):
+        h = self.client.get("/").content.decode()
+        self.assertIn('id="tsparticles"', h)
+        self.assertIn("@tsparticles/slim@3.9.1/tsparticles.slim.bundle.min.js", h)   # version fija que existe
+        self.assertIn("data-back-top", h)
+        self.assertIn("js/particles.js", h)
+
+    def test_stacked_layers_are_transparent_so_particles_show(self):
+        import pathlib
+        css = pathlib.Path("static/css/main.css").read_text(encoding="utf-8")
+        self.assertNotIn(":where(.home-reveal.stack-ready > .stack-panel) { background-color", css)
+        self.assertIn("clip-path: inset(-80px 0 var(--clip, 0px) 0)", css)
+        self.assertIn("--clip", pathlib.Path("static/js/stack.js").read_text(encoding="utf-8"))
+
+    def test_desktop_header_is_original(self):
+        call_command("seed_tienda")
+        h = self.client.get("/").content.decode()
+        header = h[h.index("<header"):h.index("</header>")]
+        self.assertIn("Catálogo", header)
+        self.assertIn(">Todo<", header)
+        self.assertNotIn("Compra a crédito", header)
+        self.assertNotIn("Enviar a", header)
+        self.assertNotIn("Elige tu ubicación", header)
+        self.assertIn("Buscar prendas", header)
+        # el menu movil existe pero fuera del encabezado y solo con boton < lg
+        self.assertIn("nav-toggle d-lg-none", header)
+        self.assertIn('id="navMenu"', h)
+
+    def test_favicon_redirect(self):
+        r = self.client.get("/favicon.ico")
+        self.assertEqual(r.status_code, 301)
+        self.assertIn("favicon.svg", r["Location"])
+
+    def test_custom_404(self):
+        r = self.client.get("/esto-no-existe/")
+        self.assertEqual(r.status_code, 404)
+        self.assertContains(r, "No encontramos esa página", status_code=404)
+
+    @override_settings(SITE_WHATSAPP_NUMBER="573001234567")
+    def test_ask_whatsapp_button_on_product(self):
+        p = make_product("Camiseta Ask")
+        r = self.client.get(p.get_absolute_url())
+        self.assertContains(r, "https://wa.me/573001234567?text=Hola%2C%20quiero%20informaci%C3%B3n")
+        self.assertContains(r, "Preguntar por esta prenda")
+
+
 class CartAndCheckoutTests(TestCase):
     def setUp(self):
         self.p = make_product()
@@ -76,6 +292,7 @@ class CartAndCheckoutTests(TestCase):
         self.s.save()
         self.assertContains(self.add(size_id=self.s.id), "agotada")
 
+    @override_settings(SITE_WHATSAPP_NUMBER="")
     def test_add_and_checkout_without_whatsapp(self):
         r = self.add(size_id=self.s.id)
         self.assertContains(r, "$160.000")
