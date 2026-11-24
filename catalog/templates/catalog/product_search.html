@@ -1,17 +1,20 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{% if q %}Resultados para "{{ q }}"{% else %}Todas las prendas{% endif %} - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="container section pt-0">
-    <header class="page-head text-center">
-        <span class="eyebrow">Catálogo</span>
-        <h1 class="section-title title-rgb">{% if q %}Resultados para “{{ q }}”{% else %}Todas las prendas{% endif %}</h1>
-        <form class="d-flex gap-2 mx-auto mt-3" style="max-width:480px;" action="{% url 'catalog:product_search' %}" method="get" role="search">
-            <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar camisetas, hoodies..." aria-label="Buscar">
-            <button type="submit" class="btn btn-accent">Buscar</button>
-        </form>
-    </header>
-    {% include "catalog/includes/listing.html" %}
-</section>
+<header class="container cat-head text-center">
+    <span class="eyebrow-404">Catálogo</span>
+    <h1 class="section-title title-rgb">{% if q %}Resultados para “{{ q }}”{% else %}Todas las prendas{% endif %}</h1>
+    <form class="d-flex gap-2 mx-auto mt-3" style="max-width:480px;" action="{% url 'catalog:product_search' %}" method="get" role="search">
+        <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar camisetas, hoodies..." aria-label="Buscar">
+        <button type="submit" class="btn btn-accent">Buscar</button>
+    </form>
+    <p class="text-muted small mt-3 mb-0">{{ page.paginator.count }} prenda{{ page.paginator.count|pluralize }}</p>
+</header>
+{% include "catalog/includes/catbar.html" with active="" %}
+{% include "catalog/includes/listing.html" %}
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/catalog.js' %}" defer></script>{% endblock %}

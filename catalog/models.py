@@ -45,6 +45,10 @@ class Product(models.Model):
         "Precio de oferta", max_digits=12, decimal_places=2, null=True, blank=True
     )
     is_active = models.BooleanField("Activo", default=True)
+    destacado = models.BooleanField(
+        "Destacado en la portada", default=False,
+        help_text="Aparece en la fila de fichas que sube sobre el banner de la portada.",
+    )
     created_at = models.DateTimeField("Creado", auto_now_add=True)
 
     class Meta:
@@ -103,7 +107,8 @@ class Product(models.Model):
 
     @property
     def default_color(self):
-        return self.colors.filter(is_default=True).first() or self.colors.first()
+        colors = list(self.colors.all())  # reutiliza el prefetch cuando existe (evita una consulta por producto)
+        return next((c for c in colors if c.is_default), colors[0] if colors else None)
 
     @property
     def average_rating(self):
@@ -179,6 +184,7 @@ class Banner(models.Model):
 
     title = models.CharField("Titulo", max_length=120)
     subtitle = models.CharField("Subtitulo", max_length=200, blank=True)
+    etiqueta = models.CharField("Etiqueta (ej: MÁS VENDIDO, NUEVO)", max_length=30, blank=True, default="OFERTA")
     image = CloudinaryField("Imagen", folder="diferent777/banners")
     link_url = models.CharField("Enlace al hacer click", max_length=200, blank=True)
     is_active = models.BooleanField("Activo", default=True)
@@ -270,3 +276,25 @@ class Promotion(models.Model):
     def is_running(self):
         now = timezone.now()
         return self.is_active and self.starts_at <= now <= self.ends_at
+
+
+def attach_promotions(products):
+    """
+    Calcula la mejor promocion vigente de TODOS los productos con una sola consulta
+    y la deja en cada instancia (la misma que usa Product.best_promotion).
+    Se usa en los listados para no hacer una consulta por producto.
+    """
+    products = list(products)
+    now = timezone.now()
+    promos = list(
+        Promotion.objects.filter(is_active=True, starts_at__lte=now, ends_at__gte=now)
+        .prefetch_related("products", "categories")
+        .order_by("-percent")
+    )
+    reach = [({p.id for p in promo.products.all()}, {c.id for c in promo.categories.all()}) for promo in promos]
+    for product in products:
+        product._best_promo = next(
+            (promo for promo, (pids, cids) in zip(promos, reach) if product.id in pids or product.category_id in cids),
+            None,
+        )
+    return products

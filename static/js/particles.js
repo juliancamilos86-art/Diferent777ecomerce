@@ -10,6 +10,7 @@
                 background: { color: "transparent" },
                 fpsLimit: 60,
                 interactivity: {
+                    detectsOn: "window",
                     events: { onHover: { enable: true, mode: "repulse" }, onClick: { enable: true, mode: "push" } },
                     modes: { repulse: { distance: 100, duration: 0.4 }, push: { quantity: 3 } }
                 },
@@ -17,7 +18,7 @@
                     color: { value: ["#ff2e4d", "#7c3aed", "#06d6d0"] },
                     links: { color: "#7c3aed", distance: 150, enable: true, opacity: 0.18, width: 1 },
                     move: { enable: true, outModes: { default: "bounce" }, speed: 0.8 },
-                    number: { density: { enable: true, area: 900 }, value: 34 },
+                    number: { density: { enable: true, area: 900 }, value: window.innerWidth < 768 ? 18 : 34 },
                     opacity: { value: 0.3 },
                     shape: { type: "circle" },
                     size: { value: { min: 1, max: 3 } }

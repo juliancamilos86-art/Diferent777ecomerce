@@ -1,0 +1,23 @@
+{% with img=product.default_color %}
+<article class="ptile">
+    <a href="{{ product.get_absolute_url }}#comprar" class="ptile__quick" aria-label="Elegir talla de {{ product.name }}"><i class="bi bi-bag"></i></a>
+    <a href="{{ product.get_absolute_url }}" class="ptile__media" aria-label="{{ product.name }}" tabindex="-1">
+        {% if img %}
+            <img src="{{ img.image.url }}" alt="{{ product.name }}" loading="{% if eager %}eager{% else %}lazy{% endif %}" decoding="async">
+            {% with alt=img.gallery.all|first %}{% if alt %}<img class="ptile__img--alt" src="{{ alt.image.url }}" alt="" loading="lazy" decoding="async">{% endif %}{% endwith %}
+        {% endif %}
+    </a>
+    <div class="ptile__caption">
+        <a href="{{ product.get_absolute_url }}" class="ptile__name">{{ product.name }}</a>
+        <div class="ptile__price">
+            {% if product.has_discount %}
+                <span class="ptile__sale">{{ product.current_price|cop }} -{{ product.discount_percent }}%</span>
+                <s>{{ product.price|cop }}</s>
+            {% else %}
+                <span>{{ product.price|cop }}</span>
+            {% endif %}
+        </div>
+        {% if product.colors.all|length > 1 %}<div class="ptile__meta">{{ product.colors.all|length }} colores</div>{% endif %}
+    </div>
+</article>
+{% endwith %}
