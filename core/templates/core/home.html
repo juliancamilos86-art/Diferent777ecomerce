@@ -92,11 +92,15 @@
 
 <!-- CONFIANZA + MEDIOS DE PAGO -->
 
+
 <section class="proof proof--bar">
     <div class="container">
-        <div class="proof-flex">
+        <div class="proof-centered">
+
             <div class="proof-text-wrapper">
-                <p class="proof-text">{{ config.stats_texto|default:"Ropa con diseño propio, cambios por talla y financiación para toda Colombia" }}</p>
+                <p class="proof-text">
+                    {{ config.stats_texto|default:"Ropa con diseño propio, cambios por talla y financiación para toda Colombia" }}
+                </p>
             </div>
 
             <div class="proof-pay-wrapper">
@@ -104,10 +108,13 @@
 
                 <div class="marquee-wrapper">
                     <div class="marquee-track">
+
                         <div class="marquee-group">
                             {% for m in medios_pago %}
                                 {% if m.imagen %}
-                                    <img src="{{ m.imagen.url }}" alt="{{ m.nombre }}" class="payment-logo">
+                                    <img src="{{ m.imagen.url }}"
+                                         alt="{{ m.nombre }}"
+                                         class="payment-logo">
                                 {% else %}
                                     <span class="chip">{{ m.nombre }}</span>
                                 {% endif %}
@@ -117,18 +124,23 @@
                         <div class="marquee-group" aria-hidden="true">
                             {% for m in medios_pago %}
                                 {% if m.imagen %}
-                                    <img src="{{ m.imagen.url }}" alt="" class="payment-logo">
+                                    <img src="{{ m.imagen.url }}"
+                                         alt=""
+                                         class="payment-logo">
                                 {% else %}
                                     <span class="chip">{{ m.nombre }}</span>
                                 {% endif %}
                             {% endfor %}
                         </div>
+
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
 </section>
+
 
 
 <!-- CATEGORIAS -->

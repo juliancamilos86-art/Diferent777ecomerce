@@ -834,51 +834,56 @@ img { max-width: 100%; }
 }
 
 
-/* DIFFERENT777 - PAGOS FIX V2 */
+/* DIFFERENT777 - PAGOS CENTRADOS V3 */
 
 .proof.proof--bar {
-    padding: 35px 0 !important;
+    padding: 38px 0 !important;
     border-bottom: 1px solid var(--line) !important;
-}
-
-.proof.proof--bar .proof-flex {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 25px !important;
     width: 100% !important;
 }
 
-.proof.proof--bar .proof-text-wrapper {
-    flex: 1 1 55% !important;
-    min-width: 0 !important;
+.proof.proof--bar .proof-centered {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 24px !important;
     width: 100% !important;
     text-align: center !important;
 }
 
+.proof.proof--bar .proof-text-wrapper {
+    width: 100% !important;
+    max-width: 900px !important;
+    margin: 0 auto !important;
+    text-align: center !important;
+}
+
 .proof.proof--bar .proof-text {
-    margin: 0 !important;
+    margin: 0 auto !important;
     font-family: var(--font-display) !important;
-    font-size: clamp(1.1rem, 1.7vw, 1.5rem) !important;
-    line-height: 1.3 !important;
-    color: var(--text) !important;
+    font-size: clamp(1.15rem, 2vw, 1.55rem) !important;
+    line-height: 1.35 !important;
+    text-align: center !important;
     text-transform: uppercase !important;
+    color: var(--text) !important;
 }
 
 .proof.proof--bar .proof-pay-wrapper {
-    flex: 0 1 45% !important;
-    width: 100% !important;
-    max-width: 480px !important;
-    min-width: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: 620px !important;
+    margin: 0 auto !important;
 }
 
 .proof.proof--bar .proof-pay__label {
-    margin-bottom: 12px !important;
-    font-size: .8rem !important;
+    display: block !important;
+    margin: 0 auto 14px !important;
+    text-align: center !important;
+    font-size: .85rem !important;
     font-weight: 700 !important;
     letter-spacing: .1em !important;
     color: var(--muted) !important;
@@ -886,11 +891,12 @@ img { max-width: 100%; }
 }
 
 .proof.proof--bar .marquee-wrapper {
+    display: block !important;
     width: 100% !important;
-    max-width: 480px !important;
+    max-width: 560px !important;
+    margin: 0 auto !important;
     overflow: hidden !important;
     position: relative !important;
-    margin: 0 !important;
     mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent) !important;
     -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent) !important;
 }
@@ -900,7 +906,7 @@ img { max-width: 100%; }
     flex-wrap: nowrap !important;
     width: max-content !important;
     gap: 0 !important;
-    animation: different777-payment-scroll 16s linear infinite !important;
+    animation: different777-payment-scroll 14s linear infinite !important;
     will-change: transform;
 }
 
@@ -909,16 +915,17 @@ img { max-width: 100%; }
     flex: 0 0 auto !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
-    gap: 12px !important;
-    padding-right: 12px !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+    padding-right: 14px !important;
 }
 
 .proof.proof--bar .payment-logo {
     display: block !important;
     flex: 0 0 auto !important;
     width: auto !important;
-    height: 36px !important;
-    max-width: 130px !important;
+    height: 38px !important;
+    max-width: 140px !important;
     object-fit: contain !important;
     background: #fff !important;
     padding: 4px 12px !important;
@@ -930,24 +937,29 @@ img { max-width: 100%; }
 }
 
 @keyframes different777-payment-scroll {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
 }
 
-@media (min-width: 992px) {
-    .proof.proof--bar .proof-flex {
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 40px !important;
+@media (max-width: 576px) {
+    .proof.proof--bar {
+        padding: 28px 0 !important;
     }
 
-    .proof.proof--bar .proof-text-wrapper {
-        text-align: left !important;
+    .proof.proof--bar .proof-centered {
+        gap: 20px !important;
     }
 
-    .proof.proof--bar .proof-pay-wrapper {
-        align-items: flex-end !important;
+    .proof.proof--bar .marquee-wrapper {
+        max-width: 100% !important;
+    }
+
+    .proof.proof--bar .payment-logo {
+        height: 32px !important;
     }
 }
 
