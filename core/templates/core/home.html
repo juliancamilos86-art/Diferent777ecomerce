@@ -91,21 +91,45 @@
 </section>
 
 <!-- CONFIANZA + MEDIOS DE PAGO -->
-<section class="proof">
-    <div class="container text-center">
-        <p class="proof-text">{{ config.stats_texto|default:"Ropa con diseño propio, cambios por talla y financiación para toda Colombia" }}</p>
-        <p class="text-uppercase small fw-semibold text-muted mb-3">Medios de pago</p>
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-            {% for m in medios_pago %}
-    {% if m.imagen %}
-        <img src="{{ m.imagen.url }}" alt="{{ m.nombre }}" style="height: 28px; object-fit: contain; background: #fff; padding: 2px 8px; border-radius: 6px;">
-    {% else %}
-        <span class="chip">{{ m.nombre }}</span>
-    {% endif %}
-{% endfor %}
+
+<section class="proof proof--bar">
+    <div class="container">
+        <div class="proof-flex">
+            <div class="proof-text-wrapper">
+                <p class="proof-text">{{ config.stats_texto|default:"Ropa con diseño propio, cambios por talla y financiación para toda Colombia" }}</p>
+            </div>
+
+            <div class="proof-pay-wrapper">
+                <span class="proof-pay__label">Medios de pago</span>
+
+                <div class="marquee-wrapper">
+                    <div class="marquee-track">
+                        <div class="marquee-group">
+                            {% for m in medios_pago %}
+                                {% if m.imagen %}
+                                    <img src="{{ m.imagen.url }}" alt="{{ m.nombre }}" class="payment-logo">
+                                {% else %}
+                                    <span class="chip">{{ m.nombre }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <div class="marquee-group" aria-hidden="true">
+                            {% for m in medios_pago %}
+                                {% if m.imagen %}
+                                    <img src="{{ m.imagen.url }}" alt="" class="payment-logo">
+                                {% else %}
+                                    <span class="chip">{{ m.nombre }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
+
 
 <!-- CATEGORIAS -->
     <section class="cat-section">
