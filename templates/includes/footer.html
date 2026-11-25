@@ -3,7 +3,13 @@
         <div class="text-center mb-5">
             <p class="text-muted mb-4">Aceptamos múltiples métodos de pago y crédito para tu comodidad.</p>
             <div class="d-flex flex-wrap justify-content-center gap-2 align-items-center">
-                {% for m in medios_pago %}<span class="chip chip--{{ m.slug }}">{{ m.nombre }}</span>{% endfor %}
+                {% for m in medios_pago %}
+    {% if m.imagen %}
+        <img src="{{ m.imagen.url }}" alt="{{ m.nombre }}" style="height: 28px; object-fit: contain; background: #fff; padding: 2px 8px; border-radius: 6px;">
+    {% else %}
+        <span class="chip">{{ m.nombre }}</span>
+    {% endif %}
+{% endfor %}
             </div>
         </div>
 

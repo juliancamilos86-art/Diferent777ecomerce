@@ -96,7 +96,13 @@
         <p class="proof-text">{{ config.stats_texto|default:"Ropa con diseño propio, cambios por talla y financiación para toda Colombia" }}</p>
         <p class="text-uppercase small fw-semibold text-muted mb-3">Medios de pago</p>
         <div class="d-flex flex-wrap justify-content-center gap-2">
-            {% for m in medios_pago %}<span class="chip chip--{{ m.slug }}">{{ m.nombre }}</span>{% endfor %}
+            {% for m in medios_pago %}
+    {% if m.imagen %}
+        <img src="{{ m.imagen.url }}" alt="{{ m.nombre }}" style="height: 28px; object-fit: contain; background: #fff; padding: 2px 8px; border-radius: 6px;">
+    {% else %}
+        <span class="chip">{{ m.nombre }}</span>
+    {% endif %}
+{% endfor %}
         </div>
     </div>
 </section>
