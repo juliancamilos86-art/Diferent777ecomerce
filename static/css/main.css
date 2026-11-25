@@ -807,3 +807,28 @@ img { max-width: 100%; }
     0% { transform: translateX(0%); }
     100% { transform: translateX(-50%); }
 }
+
+/* --- PAGOS BLINDADOS --- */
+.proof.proof--bar { padding: 40px 0 !important; border-bottom: 1px solid var(--line) !important; }
+.proof-flex { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 24px !important; }
+@media (min-width: 992px) {
+    .proof-flex { flex-direction: row !important; justify-content: space-between !important; align-items: center !important; }
+}
+.proof-text-wrapper { flex: 1 !important; text-align: center !important; }
+@media (min-width: 992px) {
+    .proof-text-wrapper { text-align: left !important; padding-right: 40px !important; }
+}
+.proof-text { font-family: var(--font-display) !important; font-size: clamp(1.1rem, 1.5vw, 1.4rem) !important; color: var(--text) !important; text-transform: uppercase !important; line-height: 1.4 !important; margin: 0 !important; }
+.proof-pay-wrapper { display: flex !important; flex-direction: column !important; align-items: center !important; width: 100% !important; max-width: 450px !important; }
+@media (min-width: 992px) {
+    .proof-pay-wrapper { align-items: flex-end !important; }
+}
+.proof-pay__label { font-size: 0.75rem !important; font-weight: 700 !important; letter-spacing: 0.14em !important; color: var(--muted) !important; text-transform: uppercase !important; margin-bottom: 12px !important; }
+.marquee-wrapper { overflow: hidden !important; width: 100% !important; position: relative !important; mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent) !important; -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent) !important; }
+.marquee-content { display: flex !important; gap: 16px !important; width: max-content !important; animation: marquee-scroll 15s linear infinite !important; align-items: center !important; padding: 5px 0 !important; }
+.marquee-content:hover { animation-play-state: paused !important; }
+.payment-logo { height: 32px !important; object-fit: contain !important; background: #ffffff !important; padding: 4px 12px !important; border-radius: 6px !important; box-shadow: 0 2px 6px rgba(0,0,0,0.15) !important; }
+@keyframes marquee-scroll {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+}
