@@ -717,3 +717,49 @@ img { max-width: 100%; }
 @media (max-width: 768px) {
     .marquee-wrapper { max-width: 100%; }
 }
+
+/* --- NUEVO DISEÑO Y MARQUEE PARA MEDIOS DE PAGO --- */
+.proof.proof--bar { padding: 30px 0 !important; border-bottom: 1px solid var(--line); background: transparent; }
+.proof-bar-container { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+@media (min-width: 992px) {
+    .proof-bar-container { flex-direction: row; justify-content: space-between; }
+    .proof-text { max-width: 55%; text-align: left; }
+}
+.proof-text { font-family: var(--font-display); font-size: 1.2rem; margin: 0; text-align: center; color: var(--text); text-transform: uppercase; }
+
+.proof-pay-wrapper { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 400px; }
+@media (min-width: 992px) { .proof-pay-wrapper { align-items: flex-end; } }
+
+.proof-pay__label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; text-align: center; }
+@media (min-width: 992px) { .proof-pay__label { text-align: right; } }
+
+.marquee-container {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+.marquee-track {
+    display: flex;
+    gap: 16px;
+    width: max-content;
+    animation: scroll-marquee 10s linear infinite;
+    align-items: center;
+    padding: 6px 0;
+}
+.marquee-track:hover { animation-play-state: paused; }
+
+.payment-logo {
+    height: 32px;
+    object-fit: contain;
+    background: #fff;
+    padding: 4px 12px;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+@keyframes scroll-marquee {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0%); }
+}
