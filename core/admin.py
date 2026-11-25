@@ -37,3 +37,11 @@ class SuscriptorAdmin(admin.ModelAdmin):
     list_display = ("email", "creado")
     search_fields = ("email",)
     readonly_fields = ("creado",)
+
+
+from .models import MedioPago
+
+@admin.register(MedioPago)
+class MedioPagoAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "activo", "imagen")
+    list_editable = ("activo",)

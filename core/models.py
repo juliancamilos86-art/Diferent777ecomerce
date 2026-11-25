@@ -188,3 +188,16 @@ class PaginaInformativa(models.Model):
         from django.urls import reverse
 
         return reverse("core:pagina", args=[self.slug])
+
+
+class MedioPago(models.Model):
+    nombre = models.CharField("Nombre", max_length=50)
+    imagen = CloudinaryField("Imagen (Logo)", blank=True, null=True, folder="diferent777/pagos")
+    activo = models.BooleanField("Activo", default=True)
+
+    class Meta:
+        verbose_name = "Medio de Pago"
+        verbose_name_plural = "Medios de Pago"
+
+    def __str__(self):
+        return self.nombre
