@@ -685,3 +685,35 @@ img { max-width: 100%; }
 .idea-item > div { border-radius: 0 !important; height: 100%; }
 @media (max-width: 991px) { .ideas-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 576px) { .ideas-grid { grid-template-columns: 1fr; } }
+
+/* Animacion de cinta para medios de pago */
+.marquee-wrapper {
+    overflow: hidden;
+    width: 100%;
+    max-width: 350px; /* Ancho máximo de la cinta en PC */
+    position: relative;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+.marquee-content {
+    display: flex;
+    gap: 12px;
+    width: max-content;
+    animation: scroll-right 12s linear infinite;
+    align-items: center;
+}
+
+/* Se pausa cuando pasas el mouse por encima para que puedas verlos bien */
+.marquee-content:hover {
+    animation-play-state: paused;
+}
+
+@keyframes scroll-right {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0%); }
+}
+
+@media (max-width: 768px) {
+    .marquee-wrapper { max-width: 100%; }
+}
