@@ -763,3 +763,47 @@ img { max-width: 100%; }
     0% { transform: translateX(-50%); }
     100% { transform: translateX(0%); }
 }
+
+/* --- SECCION MEDIOS DE PAGO Y MARQUEE --- */
+.proof.proof--bar { padding: 40px 0 !important; border-bottom: 1px solid var(--line); }
+.proof-text { font-family: var(--font-display); font-size: clamp(1rem, 1.5vw, 1.3rem); color: var(--text); text-transform: uppercase; line-height: 1.4; margin: 0; }
+.proof-pay__label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+
+.marquee-wrapper {
+    overflow: hidden;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+    position: relative;
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+@media (min-width: 992px) {
+    .marquee-wrapper { margin: 0 0 0 auto; }
+}
+
+.marquee-content {
+    display: flex;
+    gap: 16px;
+    width: max-content;
+    animation: marquee-scroll 15s linear infinite;
+    align-items: center;
+    padding: 5px 0;
+}
+.marquee-content:hover {
+    animation-play-state: paused;
+}
+
+.payment-logo {
+    height: 32px;
+    object-fit: contain;
+    background: #ffffff;
+    padding: 4px 12px;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+@keyframes marquee-scroll {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+}
