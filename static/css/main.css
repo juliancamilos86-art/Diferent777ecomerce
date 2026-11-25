@@ -832,3 +832,127 @@ img { max-width: 100%; }
     0% { transform: translateX(0%); }
     100% { transform: translateX(-50%); }
 }
+
+
+/* DIFFERENT777 - PAGOS FIX V2 */
+
+.proof.proof--bar {
+    padding: 35px 0 !important;
+    border-bottom: 1px solid var(--line) !important;
+}
+
+.proof.proof--bar .proof-flex {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 25px !important;
+    width: 100% !important;
+}
+
+.proof.proof--bar .proof-text-wrapper {
+    flex: 1 1 55% !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    text-align: center !important;
+}
+
+.proof.proof--bar .proof-text {
+    margin: 0 !important;
+    font-family: var(--font-display) !important;
+    font-size: clamp(1.1rem, 1.7vw, 1.5rem) !important;
+    line-height: 1.3 !important;
+    color: var(--text) !important;
+    text-transform: uppercase !important;
+}
+
+.proof.proof--bar .proof-pay-wrapper {
+    flex: 0 1 45% !important;
+    width: 100% !important;
+    max-width: 480px !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+}
+
+.proof.proof--bar .proof-pay__label {
+    margin-bottom: 12px !important;
+    font-size: .8rem !important;
+    font-weight: 700 !important;
+    letter-spacing: .1em !important;
+    color: var(--muted) !important;
+    text-transform: uppercase !important;
+}
+
+.proof.proof--bar .marquee-wrapper {
+    width: 100% !important;
+    max-width: 480px !important;
+    overflow: hidden !important;
+    position: relative !important;
+    margin: 0 !important;
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent) !important;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent) !important;
+}
+
+.proof.proof--bar .marquee-track {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: max-content !important;
+    gap: 0 !important;
+    animation: different777-payment-scroll 16s linear infinite !important;
+    will-change: transform;
+}
+
+.proof.proof--bar .marquee-group {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding-right: 12px !important;
+}
+
+.proof.proof--bar .payment-logo {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    height: 36px !important;
+    max-width: 130px !important;
+    object-fit: contain !important;
+    background: #fff !important;
+    padding: 4px 12px !important;
+    border-radius: 7px !important;
+}
+
+.proof.proof--bar .marquee-wrapper:hover .marquee-track {
+    animation-play-state: paused !important;
+}
+
+@keyframes different777-payment-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@media (min-width: 992px) {
+    .proof.proof--bar .proof-flex {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 40px !important;
+    }
+
+    .proof.proof--bar .proof-text-wrapper {
+        text-align: left !important;
+    }
+
+    .proof.proof--bar .proof-pay-wrapper {
+        align-items: flex-end !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .proof.proof--bar .marquee-track {
+        animation: none !important;
+    }
+}
