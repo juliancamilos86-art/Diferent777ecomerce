@@ -1089,3 +1089,51 @@ img { max-width: 100%; }
         animation: none !important;
     }
 }
+
+/* FOOTER: animacion independiente de medios de pago */
+.footer-payment-marquee {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    padding: 12px 0;
+}
+
+.footer-payment-track {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    animation: footer-payment-scroll 22s linear infinite;
+    will-change: transform;
+}
+
+.footer-payment-group {
+    display: flex;
+    align-items: center;
+    gap: 45px;
+    padding-right: 45px;
+    flex-shrink: 0;
+}
+
+.footer-payment-logo {
+    height: 32px;
+    width: auto;
+    max-width: 120px;
+    object-fit: contain;
+    background: #fff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.footer-payment-marquee:hover .footer-payment-track {
+    animation-play-state: paused;
+}
+
+@keyframes footer-payment-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footer-payment-track { animation: none; }
+}
