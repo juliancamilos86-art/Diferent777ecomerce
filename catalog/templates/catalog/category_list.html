@@ -1,41 +1,70 @@
 {% extends "base.html" %}
 
-{% block title %}Cat?logo - {{ site_name }}{% endblock %}
+{% block title %}Cat&#225;logo - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="section pt-0">
-    <div class="container">
-        <header class="page-head text-center mb-4 mt-4">
-            <span class="eyebrow">Cat?logo</span>
-            <h1 class="section-title title-rgb">Nuestras categor?as</h1>
-            <p class="text-muted">Explora cada l?nea y encuentra tu pr?ximo outfit.</p>
-        </header>
-    </div>
+<section class="section pt-0 cat-section category-page">
+
+    <header class="category-intro container">
+        <span class="eyebrow category-eyebrow">Cat&#225;logo / DIFFERENT 777 COLLECTIONS</span>
+        <h1 class="section-title title-rgb category-heading">Nuestras categor&#237;as</h1>
+        <p class="text-muted category-description">
+            Explora cada l&#237;nea y encuentra tu pr&#243;ximo outfit.
+            Explora nuestras colecciones y encuentra las prendas que hablan por ti.
+        </p>
+        <div class="category-intro-line"></div>
+    </header>
 
     {% if categories %}
-    <div class="cat-grid">
+    <div class="cat-grid category-grid">
         {% for category in categories %}
-        <a href="{{ category.get_absolute_url }}" class="cat-tile" aria-label="Ver {{ category.name }}">
-            {% if category.icon %}
-                <img src="{{ category.icon.url }}" alt="{{ category.name }}" loading="lazy" decoding="async">
-            {% else %}
-                <div class="cat-tile__placeholder"><i class="bi bi-grid"></i></div>
-            {% endif %}
-            <div class="cat-tile__info">
-                <h2 class="cat-tile__name">{{ category.name }}</h2>
-                <span class="cat-tile__link">Ver colecci?n &rarr;</span>
+        <a href="{{ category.get_absolute_url }}"
+           class="cat-tile category-card"
+           aria-label="Explorar colecci&#243;n {{ category.name }}">
+
+            <div class="category-card__media">
+                {% if category.icon %}
+                    <img
+                        src="{{ category.icon.url }}"
+                        alt="{{ category.name }}"
+                        loading="lazy"
+                        decoding="async">
+                {% else %}
+                    <div class="cat-tile__placeholder category-card__placeholder">
+                        <i class="bi bi-grid"></i>
+                    </div>
+                {% endif %}
+
+                <div class="category-card__overlay"></div>
+
+                <div class="cat-tile__info category-card__content">
+                    <span class="category-card__eyebrow">COLECCI&#211;N 777</span>
+                    <h2 class="cat-tile__name category-card__name">{{ category.name }}</h2>
+                    <span class="cat-tile__link category-card__action">
+                        VER COLECCI&#211;N
+                        <span aria-hidden="true">&#8599;</span>
+                    </span>
+                </div>
             </div>
         </a>
         {% endfor %}
     </div>
     {% else %}
     <div class="container">
-        <p class="text-center text-muted py-5">Pronto publicaremos nuestras categor?as.</p>
+        <p class="text-center text-muted py-5">
+            Pr&#243;ximamente publicaremos nuestras categor&#237;as.
+        </p>
     </div>
     {% endif %}
 
-    <div class="container">
-        <div class="text-center mt-5"><a href="{% url 'catalog:product_search' %}" class="btn btn-ghost rounded-pill px-5">Ver todas las prendas</a></div>
+    <div class="category-bottom container">
+        <p>&#191;Ya sabes lo que buscas?</p>
+        <a href="{% url 'catalog:product_search' %}"
+           class="btn btn-ghost rounded-pill px-5">
+            VER TODAS LAS PRENDAS
+            <span aria-hidden="true">&rarr;</span>
+        </a>
     </div>
+
 </section>
 {% endblock %}
