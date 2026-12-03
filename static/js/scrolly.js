@@ -1,4 +1,4 @@
-/* Diferent 777 - Catalogo por escenas (v12).
+/* Diferent 777 - Catalogo por escenas (v12, looks en columnas v17).
    Cada categoria es una escena: una prenda al centro, la coleccion se abre alrededor,
    transicion con desenfoque, indice lateral y "recibo" a la derecha.
    Solo en escritorio (>= 992px) y si el usuario no pidio reducir el movimiento;
@@ -23,6 +23,39 @@
         { x: 27, y: -22, s: .6, b: 3, r: 2 }
     ];
     var ticking = false;
+    var medidas = [];
+
+    /* Looks: las prendas van en dos columnas a los lados del modelo, nitidas y sin taparlo */
+    function lookSlots(n) {
+        var izq = Math.ceil(n / 2), der = n - izq, out = [];
+        function columna(m, lado) {
+            var gap = m >= 3 ? 24 : 34, s = m >= 3 ? 0.6 : 0.8;
+            for (var k = 0; k < m; k++) out.push({ lado: lado, y: (k - (m - 1) / 2) * gap + 3, s: s, b: 0, r: lado * 1.5 });
+        }
+        columna(izq, -1);
+        columna(der, 1);
+        return out;
+    }
+
+    function medir() {
+        var stage = root.querySelector(".scrolly__stage");
+        var stageW = stage ? stage.clientWidth : window.innerWidth;
+        medidas = scenes.map(function (scene) {
+            if (!scene.hasAttribute("data-look")) return null;
+            var hero = scene.querySelector("[data-hero]");
+            var sat = scene.querySelector("[data-sat]");
+            var ticket = scene.querySelector("[data-ticket]");
+            var cx = stageW * 0.42;
+            return {
+                cx: cx,
+                hw: hero ? hero.offsetWidth : 0,
+                sw: sat ? sat.offsetWidth : 0,
+                libreIzq: cx - 12,
+                libreDer: (ticket && ticket.offsetLeft ? ticket.offsetLeft : stageW) - cx - 12,
+                slots: lookSlots(scene.querySelectorAll("[data-sat]").length)
+            };
+        });
+    }
 
     function clamp(v, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a === undefined ? 0 : a, v)); }
     function ease(v) { v = clamp(v); return v * v * (3 - 2 * v); }
@@ -96,12 +129,20 @@
             }
 
             var sp = f.spread * (1 - f.exit * .4);
+            var md = medidas[i];
             Array.prototype.forEach.call(scene.querySelectorAll("[data-sat]"), function (sat, k) {
-                var s = SLOTS[k % SLOTS.length];
+                var s = md ? md.slots[k] : SLOTS[k % SLOTS.length];
                 var o = f.spread * f.vis;
                 var b = s.b + (1 - f.spread) * 8 + (1 - f.vis) * 10;
+                var dx;
+                if (md) {
+                    var media = md.sw * s.s / 2;
+                    var dist = md.hw / 2 + 24 + media;
+                    var tope = (s.lado < 0 ? md.libreIzq : md.libreDer) - media;
+                    dx = s.lado * Math.max(Math.min(dist, tope), 0) * sp;
+                }
                 sat.style.opacity = o.toFixed(3);
-                sat.style.transform = "translate(-50%, -50%) translate(" + (s.x * sp).toFixed(2) + "vw, " + (s.y * sp).toFixed(2) + "vh) scale(" + (s.s * (.6 + .4 * f.spread)).toFixed(3) + ") rotate(" + (s.r * sp).toFixed(2) + "deg)";
+                sat.style.transform = "translate(-50%, -50%) translate(" + (md ? dx.toFixed(1) + "px" : (s.x * sp).toFixed(2) + "vw") + ", " + (s.y * sp).toFixed(2) + "vh) scale(" + (s.s * (.6 + .4 * f.spread)).toFixed(3) + ") rotate(" + (s.r * sp).toFixed(2) + "deg)";
                 sat.style.filter = b > .2 ? "blur(" + b.toFixed(1) + "px)" : "";
                 sat.style.setProperty("--tag", (f.tags * f.vis).toFixed(3));
             });
@@ -116,6 +157,7 @@
         root.style.setProperty("--hh", headerHeight() + "px");
         var live = mq.matches;
         root.classList.toggle("is-live", live);
+        if (live) medir();
         if (!live) { scenes.forEach(clearInline); links.forEach(function (a) { a.classList.remove("is-active"); }); }
         request();
     }
@@ -128,6 +170,10 @@
             var start = window.pageYOffset + root.getBoundingClientRect().top - headerHeight();
             window.scrollTo({ top: start + (i + .45) * sceneHeight(), behavior: "smooth" });
         });
+    });
+
+    Array.prototype.forEach.call(root.querySelectorAll("[data-hero] img, [data-sat] img"), function (img) {
+        if (!img.complete) img.addEventListener("load", function () { if (root.classList.contains("is-live")) { medir(); request(); } });
     });
 
     window.addEventListener("scroll", request, { passive: true });
