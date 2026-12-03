@@ -378,6 +378,24 @@ class ExtrasTests(TestCase):
         self.assertContains(self.client.get(f"/admin/catalog/look/{look.pk}/change/"), "data-maniqui")
         self.assertEqual(self.client.get("/admin/catalog/look/").status_code, 200)
 
+    def test_look_numeros_al_lado(self):
+        from catalog.models import Look, LookItem
+
+        a = make_product(name="Camiseta Lado", price="50000", colors=1)
+        b = make_product(name="Jean Lado", price="90000", colors=1)
+        c = make_product(name="Gorra Lado", price="30000", colors=1)
+        look = Look.objects.create(category=a.category, image="demo/look-lado")
+        LookItem.objects.create(look=look, product=a, pos_x=Decimal("20"), pos_y=Decimal("30"), order=1)
+        LookItem.objects.create(look=look, product=b, pos_x=Decimal("80"), pos_y=Decimal("40"), order=2)
+        LookItem.objects.create(look=look, product=c, pos_x=Decimal("50"), pos_y=Decimal("8"), order=3)
+        html = self.client.get("/catalogo/").content.decode()
+        self.assertIn('class="look__dot look__dot--izq" style="left: 20.00%; top: 30.00%; width: 17.00%;"', html)
+        self.assertIn('class="look__dot look__dot--der" style="left: 80.00%; top: 40.00%; width: 17.00%;"', html)
+        self.assertIn('class="look__dot look__dot--der" style="left: 50.00%; top: 8.00%; width: 47.00%;"', html)
+        self.assertIn('<span class="look__tag">01</span>', html)
+        self.assertIn('class="scene" data-look id="col-camisetas"', html)
+        self.assertIn("data-scene>", html)
+
     def test_desktop_header_is_original(self):
         call_command("seed_tienda")
         h = self.client.get("/").content.decode()

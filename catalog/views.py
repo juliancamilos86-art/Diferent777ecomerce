@@ -47,7 +47,7 @@ def category_list(request):
     from .models import Look, LookItem
 
     ZONAS = [
-        (r"\b(gorr|cachucha|sombrero|beanie|visera|cap\b|bucket)", (50, 10)),
+        (r"\b(gorr|cachucha|sombrero|beanie|visera|cap\b|bucket)", (50, 8)),
         (r"\b(gafa|lente|sunglass)", (50, 17)),
         (r"\b(cadena|collar|chain|bufanda)", (50, 30)),
         (r"\b(camiset|camis|polo|hoodie|buzo|saco|chaquet|chompa|top\b|blusa|crop|jersey|chaleco|sueter|t-shirt|tshirt|oversize)", (50, 40)),
@@ -130,7 +130,16 @@ def category_list(request):
                     else:
                         x, y = 86, min(92, 14 + 13 * libres)
                         libres += 1
-                puntos.append({"n": f"{k:02d}", "p": it.product, "label": it.label, "x": pct(x), "y": pct(y)})
+                if x < 45:
+                    lado = "izq"
+                elif x > 55:
+                    lado = "der"
+                else:
+                    lado = "der" if k % 2 else "izq"
+                ancho = (97 - x) if lado == "der" else (x - 3)
+                puntos.append(
+                    {"n": f"{k:02d}", "p": it.product, "label": it.label, "x": pct(x), "y": pct(y), "lado": lado, "w": pct(max(ancho, 6))}
+                )
         if puntos:
             satelites = puntos[:6]
             ticket = puntos[:8]
