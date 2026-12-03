@@ -20,7 +20,7 @@
         </ol>
 
         {% for e in escenas %}
-        <article class="scene" id="col-{{ e.category.slug }}" data-scene>
+        <article class="scene"{% if e.puntos %} data-look{% endif %} id="col-{{ e.category.slug }}" data-scene>
             <h2 class="scene__title"><a href="{{ e.category.get_absolute_url }}">{{ e.category.name }}</a></h2>
             <p class="scene__meta">{{ e.count }} prenda{{ e.count|pluralize }}{% if e.desde %} &middot; Desde {{ e.desde|cop }}{% endif %}</p>
 
@@ -32,7 +32,7 @@
                     <img src="{{ e.hero|cdn:'w_900' }}" alt="{% if e.look %}{{ e.look }}{% else %}{{ e.category.name }}{% endif %}" decoding="async" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
                     {% endif %}
                     {% for it in e.puntos %}{% if it.x %}
-                    <button type="button" class="look__dot" style="left: {{ it.x }}%; top: {{ it.y }}%;" data-look-dot="{{ it.n }}" data-name="{{ it.p.name }}" data-label="{{ it.label }}" data-price="{{ it.p.current_price|cop }}"{% if it.p.has_discount %} data-old="{{ it.p.price|cop }}"{% endif %} data-url="{{ it.p.get_absolute_url }}" data-img="{{ it.p.default_color.image|cdn:'w_240' }}" aria-label="Prenda {{ it.n }}: {{ it.p.name }}"><span>{{ it.n }}</span></button>
+                    <button type="button" class="look__dot look__dot--{{ it.lado }}" style="left: {{ it.x }}%; top: {{ it.y }}%; width: {{ it.w }}%;" data-look-dot="{{ it.n }}" data-name="{{ it.p.name }}" data-label="{{ it.label }}" data-price="{{ it.p.current_price|cop }}"{% if it.p.has_discount %} data-old="{{ it.p.price|cop }}"{% endif %} data-url="{{ it.p.get_absolute_url }}" data-img="{{ it.p.default_color.image|cdn:'w_240' }}" aria-label="Prenda {{ it.n }}: {{ it.p.name }}"><span class="look__pin"></span><span class="look__linea"></span><span class="look__tag">{{ it.n }}</span></button>
                     {% endif %}{% endfor %}
                     {% if e.puntos %}<div class="look__card" data-look-card hidden></div>{% endif %}
                 {% else %}

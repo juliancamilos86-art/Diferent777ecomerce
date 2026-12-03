@@ -229,3 +229,37 @@
 .scene__hero .mq--arriba { left: 12%; top: 14%; width: 76%; height: 38%; z-index: 3; }
 .scene__hero .mq--gorra { left: 30%; top: 0; width: 40%; height: 13%; z-index: 4; }
 .scrolly.is-live .scene__hero--maniqui { aspect-ratio: 1 / 2; width: auto; margin: 0; }
+
+/* ---- Numeros del look como etiquetas al lado (v17): no tapan la prenda ---- */
+.scene__hero .look__dot {
+    width: auto; height: 30px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+    display: flex; align-items: center; transform: translateY(-50%); pointer-events: none; color: var(--accent-ink);
+}
+.scene__hero .look__dot::after { content: none; }
+.scene__hero .look__dot--izq { flex-direction: row-reverse; transform: translate(-100%, -50%); }
+.scene__hero .look__dot:hover, .scene__hero .look__dot:focus-visible, .scene__hero .look__dot.is-hot { transform: translateY(-50%); }
+.scene__hero .look__dot--izq:hover, .scene__hero .look__dot--izq:focus-visible, .scene__hero .look__dot--izq.is-hot { transform: translate(-100%, -50%); }
+.scene__hero .look__dot.is-open { background: none; color: var(--accent-ink); }
+.look__pin {
+    position: relative; flex: 0 0 auto; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+    background: var(--text); border: 2px solid var(--accent); pointer-events: auto; cursor: pointer;
+}
+.look__dot--izq .look__pin { margin-left: 0; margin-right: -6px; }
+.look__pin::after {
+    content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid var(--accent);
+    opacity: 0; animation: lookPulse 2.4s var(--ease) infinite;
+}
+.look__linea { flex: 1 1 auto; height: 1px; min-width: 12px; background: linear-gradient(90deg, var(--text), rgba(255, 255, 255, .25)); opacity: .75; }
+.look__dot--izq .look__linea { background: linear-gradient(270deg, var(--text), rgba(255, 255, 255, .25)); }
+.look__tag {
+    flex: 0 0 auto; min-width: 34px; height: 24px; padding: 0 8px; border-radius: 999px; pointer-events: auto; cursor: pointer;
+    display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); border: 2px solid var(--text);
+    font: 700 .7rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; box-shadow: 0 4px 12px rgba(0, 0, 0, .5);
+    transition: transform .2s var(--ease), background .2s var(--ease), color .2s var(--ease);
+}
+.look__dot:hover .look__tag, .look__dot.is-hot .look__tag, .look__dot:focus-visible .look__tag { transform: scale(1.12); }
+.look__dot.is-open .look__tag { background: var(--text); color: var(--bg); border-color: var(--accent); }
+.look__dot.is-hot .look__linea, .look__dot.is-open .look__linea { opacity: 1; height: 2px; }
+.look__dot:focus-visible { outline: none; }
+.look__dot:focus-visible .look__tag { outline: 2px solid var(--accent-3); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .look__pin::after { animation: none; } }
