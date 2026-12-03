@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}CatÃ¡logo - {{ site_name }}{% endblock %}
+{% block title %}Catálogo - {{ site_name }}{% endblock %}
 {% block meta_description %}Explora las colecciones de {{ site_name }}: {% for c in categories %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% endblock %}
 
 {% block extra_css %}<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet">{% endblock %}
 
 {% block content %}
-<h1 class="visually-hidden">CatÃ¡logo de {{ site_name }}</h1>
+<h1 class="visually-hidden">Catálogo de {{ site_name }}</h1>
 
 {% if escenas %}
 <section class="scrolly" data-scrolly style="--scenes: {{ escenas|length }};" aria-label="Colecciones">
     <div class="scrolly__stage">
-        <ol class="scrolly__index" aria-label="Ir a una colecciÃ³n">
+        <ol class="scrolly__index" aria-label="Ir a una colección">
             {% for e in escenas %}
             <li><a href="#col-{{ e.category.slug }}" data-scene-link="{{ forloop.counter0 }}"><span>{{ forloop.counter|stringformat:"02d" }}</span><em>{{ e.category.name }}</em></a></li>
             {% endfor %}
@@ -21,7 +21,7 @@
         {% for e in escenas %}
         <article class="scene" id="col-{{ e.category.slug }}" data-scene>
             <h2 class="scene__title"><a href="{{ e.category.get_absolute_url }}">{{ e.category.name }}</a></h2>
-            <p class="scene__meta">{{ e.count }} prenda{{ e.count|pluralize }}{% if e.desde %} Â· Desde {{ e.desde|cop }}{% endif %}</p>
+            <p class="scene__meta">{{ e.count }} prenda{{ e.count|pluralize }}{% if e.desde %} · Desde {{ e.desde|cop }}{% endif %}</p>
 
             <div class="scene__hero" data-hero>
                 {% if e.hero %}
@@ -35,14 +35,14 @@
                 {% for p in e.satelites %}
                 <a class="scene__sat" data-sat href="{{ p.get_absolute_url }}" aria-label="{{ p.name }}">
                     <img src="{{ p.default_color.image|cdn:'w_520' }}" alt="{{ p.name }}" loading="lazy" decoding="async">
-                    <span class="tag">{{ p.name }} Â· {{ p.current_price|cop }}</span>
+                    <span class="tag">{{ p.name }} · {{ p.current_price|cop }}</span>
                 </a>
                 {% endfor %}
             </div>
 
-            <aside class="ticket" data-ticket aria-label="Look de la colecciÃ³n {{ e.category.name }}">
+            <aside class="ticket" data-ticket aria-label="Look de la colección {{ e.category.name }}">
                 <header class="ticket__head"><span>{{ e.category.name }}</span><span>{{ forloop.counter|stringformat:"02d" }}/{{ escenas|length|stringformat:"02d" }}</span></header>
-                <p class="ticket__sub">Look de la colecciÃ³n</p>
+                <p class="ticket__sub">Look de la colección</p>
                 <ul class="ticket__items">
                     {% for p in e.ticket %}
                     <li><a href="{{ p.get_absolute_url }}">
@@ -55,9 +55,9 @@
                     {% endfor %}
                 </ul>
                 {% if e.ticket %}<p class="ticket__total"><span>Total del look</span><b>{{ e.total|cop }}</b></p>{% endif %}
-                <a class="ticket__cta" href="{{ e.category.get_absolute_url }}">Ver colecciÃ³n</a>
+                <a class="ticket__cta" href="{{ e.category.get_absolute_url }}">Ver colección</a>
                 <div class="ticket__bars" aria-hidden="true"></div>
-                <p class="ticket__fine">{{ site_name }} Â· EnvÃ­os a todo el paÃ­s</p>
+                <p class="ticket__fine">{{ site_name }} · Envíos a todo el país</p>
             </aside>
         </article>
         {% endfor %}
@@ -65,13 +65,13 @@
 </section>
 {% else %}
 <section class="container section text-center">
-    <p class="text-muted py-5">Pronto publicaremos nuestras categorÃ­as.</p>
+    <p class="text-muted py-5">Pronto publicaremos nuestras categorías.</p>
 </section>
 {% endif %}
 
 <section class="scrolly-end">
     <div class="container text-center">
-        <p class="scrolly-end__kicker">Todo el catÃ¡logo</p>
+        <p class="scrolly-end__kicker">Todo el catálogo</p>
         <div class="scrolly-end__chips">
             {% for c in categories %}<a href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
         </div>
