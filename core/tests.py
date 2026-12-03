@@ -240,6 +240,41 @@ class ExtrasTests(TestCase):
         self.assertIn("clip-path: inset(-80px 0 var(--clip, 0px) 0)", css)
         self.assertIn("--clip", pathlib.Path("static/js/stack.js").read_text(encoding="utf-8"))
 
+    def test_catalog_scrolly_scenes(self):
+        call_command("seed_tienda")
+        html = self.client.get("/catalogo/").content.decode()
+        self.assertEqual(html.count("data-scene>"), 6)
+        self.assertIn('data-scene-link="5"', html)
+        self.assertIn("ticket__cta", html)
+        self.assertIn("Playfair+Display", html)
+        self.assertIn("js/scrolly.js", html)
+        bloque = html[html.index('<section class="scrolly"'):html.index('<section class="scrolly-end"')]
+        for tag in ("div", "section", "article"):
+            self.assertEqual(bloque.count("<" + tag + " ") + bloque.count("<" + tag + ">"), bloque.count("</" + tag + ">"), tag)
+
+    def test_catalog_scrolly_hero_and_ticket_values(self):
+        for i, precio in enumerate(["50000", "30000", "20000", "10000"]):
+            make_product(name=f"Camiseta {i}", price=precio, colors=1)
+        Category.objects.create(name="Hoodies", slug="hoodies")
+        html = self.client.get("/catalogo/").content.decode()
+        self.assertEqual(html.count('<li><a href="/catalogo/producto/'), 3)
+        self.assertIn("Total del look", html)
+        self.assertIn("4 prendas", html)
+        self.assertIn("Desde $10.000", html)
+        self.assertEqual(html.count('class="scene__sat"'), 3)
+        self.assertIn("Muy pronto nuevas prendas.", html)
+        self.assertIn("scene__ph", html)
+
+    def test_cdn_filter(self):
+        from cloudinary import CloudinaryResource
+
+        from core.templatetags.shop import cdn
+
+        url = cdn(CloudinaryResource("demo/foto"), "w_520")
+        self.assertIn("w_520", url)
+        self.assertIn("c_limit", url)
+        self.assertEqual(cdn(None), "")
+
     def test_desktop_header_is_original(self):
         call_command("seed_tienda")
         h = self.client.get("/").content.decode()
