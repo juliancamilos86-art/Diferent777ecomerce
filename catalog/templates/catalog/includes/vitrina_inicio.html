@@ -1,0 +1,63 @@
+{% load static %}{% if vitrina %}
+<!-- Capa 1b: vitrina con el modelo y sus dos looks (v20) -->
+<div class="stack-panel home-vitrina">
+    <link rel="stylesheet" href="{% static 'css/vitrina.css' %}">
+    <section class="vitrina" data-vitrina data-base="a" data-estado="a" aria-label="Vitrina: el mismo modelo con dos looks">
+        <h2 class="vitrina__titulo">
+            {% for s in estados %}<span class="vt vt--{{ s.clave }}"{% if s.clave == "b" %} aria-hidden="true"{% endif %}><b>{{ s.resaltado }}</b> {{ s.resto }}</span>{% endfor %}
+        </h2>
+
+        <div class="vitrina__escena">
+            <div class="vitrina__card" aria-hidden="true"></div>
+
+            <div class="vitrina__info">
+                {% for s in estados %}
+                <div class="vi vi--{{ s.clave }}">
+                    {% if s.etiqueta %}<span class="vi__tag">{{ s.etiqueta }}</span>{% endif %}
+                    <h3 class="vi__nombre">{{ s.nombre }}</h3>
+                    {% if s.descripcion %}<p class="vi__desc">{{ s.descripcion }}</p>{% endif %}
+                    <div class="vi__compra">
+                        <b class="vi__precio">{{ s.total|cop }}</b>
+                        <a class="vi__btn" href="{{ s.url }}">Ver look <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                    <p class="vi__nota">{{ s.puntos|length }} prenda{{ s.puntos|length|pluralize }} &middot; compra el outfit completo o por partes</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="vitrina__modelo" data-vitrina-modelo role="button" tabindex="0" aria-label="Cambiar entre los dos looks del modelo">
+                {% for s in estados %}
+                <img class="vm vm--{{ s.clave }}" src="{{ s.imagen|cdn:'w_1000' }}" alt="Modelo con el look {{ s.nombre }}" decoding="async"{% if s.clave == "a" %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+                {% endfor %}
+                {% for s in estados %}
+                <div class="vchips vchips--{{ s.clave }}" aria-hidden="true">
+                    {% for it in s.puntos %}{% if it.x %}
+                    <span class="vchip vchip--{{ it.lado }}" style="left: {{ it.x }}%; top: {{ it.y }}%;"><i class="vchip__dot"></i><span class="vchip__box"><small>{% if it.label %}{{ it.label }}{% else %}Prenda {{ it.n }}{% endif %}</small>{{ it.p.name }}</span></span>
+                    {% endif %}{% endfor %}
+                </div>
+                {% endfor %}
+                <span class="vitrina__pista vitrina__pista--a" aria-hidden="true"><span class="pm">Pasa el mouse por el modelo</span><span class="pt">Toca el modelo para ver el otro look</span></span>
+                <span class="vitrina__pista vitrina__pista--b" aria-hidden="true">Clic para quedarte con este look</span>
+            </div>
+
+            {% for s in estados %}
+            <a class="vitrina__comprar vc--{{ s.clave }}" href="{{ s.url }}"><span>Comprar<br>look</span></a>
+            {% endfor %}
+
+            <div class="vitrina__thumbs">
+                {% for s in estados %}
+                <div class="vth vth--{{ s.clave }}">
+                    {% for it in s.puntos|slice:":3" %}
+                    <a class="vth__item" href="{{ it.p.get_absolute_url }}" title="{{ it.p.name }}">
+                        <img src="{{ it.p.default_color.image|cdn:'w_200' }}" alt="{{ it.p.name }}" loading="lazy" decoding="async">
+                        <span>{{ it.p.current_price|cop }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    <script src="{% static 'js/vitrina.js' %}" defer></script>
+</div>
+{% endif %}
