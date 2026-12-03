@@ -1,0 +1,15 @@
+            <div class="scene__hero{% if e.maniqui %} scene__hero--maniqui{% elif e.look %} scene__hero--look{% endif %}" data-hero>
+                {% if e.maniqui or e.hero %}
+                    {% if e.maniqui %}
+                    <div class="mq">{{ maniqui_svg|safe }}{% for c in e.capas %}<img class="mq__capa mq--{{ c.zona }}{% if not c.png %} is-foto{% endif %}" src="{{ c.img|cdn:'w_700' }}" alt="{{ c.nombre }}" loading="lazy" decoding="async">{% endfor %}</div>
+                    {% else %}
+                    <img src="{{ e.hero|cdn:'w_900' }}" alt="{{ e.titulo }}" decoding="async" {% if primero %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+                    {% endif %}
+                    {% for it in e.puntos %}{% if it.x %}
+                    <button type="button" class="look__dot look__dot--{{ it.lado }}" style="left: {{ it.x }}%; top: {{ it.y }}%; width: {{ it.w }}%;" data-look-dot="{{ it.n }}" data-name="{{ it.p.name }}" data-label="{{ it.label }}" data-price="{{ it.p.current_price|cop }}"{% if it.p.has_discount %} data-old="{{ it.p.price|cop }}"{% endif %} data-url="{{ it.p.get_absolute_url }}" data-img="{{ it.p.default_color.image|cdn:'w_240' }}" aria-label="Prenda {{ it.n }}: {{ it.p.name }}"><span class="look__pin"></span><span class="look__linea"></span><span class="look__tag">{{ it.n }}</span></button>
+                    {% endif %}{% endfor %}
+                    {% if e.puntos %}<div class="look__card" data-look-card hidden></div>{% endif %}
+                {% else %}
+                    <span class="scene__ph"><i class="bi bi-grid"></i></span>
+                {% endif %}
+            </div>

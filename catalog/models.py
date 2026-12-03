@@ -312,8 +312,8 @@ class Look(models.Model):
     """
 
     category = models.ForeignKey(
-        Category, on_delete=models.CASCADE, related_name="looks",
-        verbose_name="Categor\u00eda (escena del cat\u00e1logo)",
+        Category, on_delete=models.SET_NULL, related_name="looks", null=True, blank=True,
+        verbose_name="Categor\u00eda (opcional)",
     )
     title = models.CharField("T\u00edtulo", max_length=120, blank=True, help_text="Opcional. Ej: Look urbano negro.")
     image = CloudinaryField(
@@ -333,7 +333,7 @@ class Look(models.Model):
         ordering = ["order", "-created_at"]
 
     def __str__(self):
-        return self.title or f"Look de {self.category}"
+        return self.title or (f"Look de {self.category}" if self.category_id else f"Look {self.pk}")
 
 
 class LookItem(models.Model):

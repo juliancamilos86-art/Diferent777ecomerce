@@ -15,30 +15,16 @@
     <div class="scrolly__stage">
         <ol class="scrolly__index" aria-label="Ir a una colecci&oacute;n">
             {% for e in escenas %}
-            <li><a href="#col-{{ e.category.slug }}" data-scene-link="{{ forloop.counter0 }}"><span>{{ forloop.counter|stringformat:"02d" }}</span><em>{{ e.category.name }}</em></a></li>
+            <li><a href="#col-{{ e.slug }}" data-scene-link="{{ forloop.counter0 }}"><span>{{ forloop.counter|stringformat:"02d" }}</span><em>{{ e.titulo }}</em></a></li>
             {% endfor %}
         </ol>
 
         {% for e in escenas %}
-        <article class="scene"{% if e.puntos %} data-look{% endif %} id="col-{{ e.category.slug }}" data-scene>
-            <h2 class="scene__title"><a href="{{ e.category.get_absolute_url }}">{{ e.category.name }}</a></h2>
-            <p class="scene__meta">{{ e.count }} prenda{{ e.count|pluralize }}{% if e.desde %} &middot; Desde {{ e.desde|cop }}{% endif %}</p>
+        <article class="scene"{% if e.puntos %} data-look{% endif %} id="col-{{ e.slug }}" data-scene>
+            <h2 class="scene__title"><a href="{{ e.url }}">{{ e.titulo }}</a></h2>
+            <p class="scene__meta">{{ e.count }} prenda{{ e.count|pluralize }}{% if e.desde %} &middot; Desde {{ e.desde|cop }}{% endif %}{% if e.look and e.puntos %} &middot; Outfit {{ e.total|cop }}{% endif %}</p>
 
-            <div class="scene__hero{% if e.maniqui %} scene__hero--maniqui{% elif e.look %} scene__hero--look{% endif %}" data-hero>
-                {% if e.maniqui or e.hero %}
-                    {% if e.maniqui %}
-                    <div class="mq">{{ maniqui_svg|safe }}{% for c in e.capas %}<img class="mq__capa mq--{{ c.zona }}{% if not c.png %} is-foto{% endif %}" src="{{ c.img|cdn:'w_700' }}" alt="{{ c.nombre }}" loading="lazy" decoding="async">{% endfor %}</div>
-                    {% else %}
-                    <img src="{{ e.hero|cdn:'w_900' }}" alt="{% if e.look %}{{ e.look }}{% else %}{{ e.category.name }}{% endif %}" decoding="async" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
-                    {% endif %}
-                    {% for it in e.puntos %}{% if it.x %}
-                    <button type="button" class="look__dot look__dot--{{ it.lado }}" style="left: {{ it.x }}%; top: {{ it.y }}%; width: {{ it.w }}%;" data-look-dot="{{ it.n }}" data-name="{{ it.p.name }}" data-label="{{ it.label }}" data-price="{{ it.p.current_price|cop }}"{% if it.p.has_discount %} data-old="{{ it.p.price|cop }}"{% endif %} data-url="{{ it.p.get_absolute_url }}" data-img="{{ it.p.default_color.image|cdn:'w_240' }}" aria-label="Prenda {{ it.n }}: {{ it.p.name }}"><span class="look__pin"></span><span class="look__linea"></span><span class="look__tag">{{ it.n }}</span></button>
-                    {% endif %}{% endfor %}
-                    {% if e.puntos %}<div class="look__card" data-look-card hidden></div>{% endif %}
-                {% else %}
-                    <span class="scene__ph"><i class="bi bi-grid"></i></span>
-                {% endif %}
-            </div>
+            {% include "catalog/includes/look_hero.html" with e=e primero=forloop.first %}
 
             <div class="scene__sats">
                 {% for it in e.satelites %}
@@ -49,9 +35,9 @@
                 {% endfor %}
             </div>
 
-            <aside class="ticket" data-ticket aria-label="Look de la colecci&oacute;n {{ e.category.name }}">
-                <header class="ticket__head"><span>{{ e.category.name }}</span><span>{{ forloop.counter|stringformat:"02d" }}/{{ escenas|length|stringformat:"02d" }}</span></header>
-                <p class="ticket__sub">{% if e.puntos %}{% if e.look.title %}{{ e.look.title }}{% else %}Look del modelo{% endif %}{% else %}Look de la colecci&oacute;n{% endif %}</p>
+            <aside class="ticket" data-ticket aria-label="Look de la colecci&oacute;n {{ e.titulo }}">
+                <header class="ticket__head"><span>{{ e.titulo }}</span><span>{{ forloop.counter|stringformat:"02d" }}/{{ escenas|length|stringformat:"02d" }}</span></header>
+                <p class="ticket__sub">{% if e.look %}Outfit completo{% else %}Look de la colecci&oacute;n{% endif %}</p>
                 <ul class="ticket__items">
                     {% for it in e.ticket %}
                     <li><a href="{{ it.p.get_absolute_url }}"{% if it.n %} data-look-n="{{ it.n }}"{% endif %}>
@@ -64,7 +50,7 @@
                     {% endfor %}
                 </ul>
                 {% if e.ticket %}<p class="ticket__total"><span>Total del look</span><b>{{ e.total|cop }}</b></p>{% endif %}
-                <a class="ticket__cta" href="{{ e.category.get_absolute_url }}">Ver colecci&oacute;n</a>
+                <a class="ticket__cta" href="{{ e.url }}">Ver colecci&oacute;n</a>
                 <div class="ticket__bars" aria-hidden="true"></div>
                 <p class="ticket__fine">{{ site_name }} &middot; Env&iacute;os a todo el pa&iacute;s</p>
             </aside>
