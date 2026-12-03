@@ -98,3 +98,63 @@ class PromotionAdmin(admin.ModelAdmin):
             return "Terminada"
         return "En curso"
     estado.short_description = "Estado"
+
+
+# --- Looks: foto del modelo con un numero sobre cada prenda (v13) ---
+from django.db.models import Count  # noqa: E402
+
+from .models import Look, LookItem  # noqa: E402
+
+
+class LookItemInline(admin.TabularInline):
+    model = LookItem
+    extra = 3
+    fields = ("product", "label", "pos_x", "pos_y", "order")
+
+
+@admin.register(Look)
+class LookAdmin(admin.ModelAdmin):
+    list_display = ("miniatura", "__str__", "category", "num_prendas", "is_active", "order")
+    list_display_links = ("miniatura", "__str__")
+    list_editable = ("is_active", "order")
+    list_filter = ("category", "is_active")
+    list_select_related = ("category",)
+    fields = ("category", "title", "image", "is_active", "order", "ubicar_numeros")
+    readonly_fields = ("ubicar_numeros",)
+    inlines = [LookItemInline]
+
+    class Media:
+        css = {"all": ("css/admin-look.css",)}
+        js = ("js/admin-look.js",)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_n=Count("items"))
+
+    @admin.display(description="Foto")
+    def miniatura(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" style="width:48px;height:60px;object-fit:cover;border-radius:6px;">',
+                obj.image.build_url(width=120, crop="limit"),
+            )
+        return "-"
+
+    @admin.display(description="Prendas", ordering="_n")
+    def num_prendas(self, obj):
+        return getattr(obj, "_n", 0)
+
+    @admin.display(description="Ubicar los n\u00fameros")
+    def ubicar_numeros(self, obj):
+        if not obj or not obj.pk or not obj.image:
+            return (
+                "Primero sube la foto del modelo, agrega las prendas abajo y pulsa "
+                "\u00abGuardar y continuar editando\u00bb. Luego ubicas cada n\u00famero con un clic sobre la foto."
+            )
+        return format_html(
+            '<div class="lookpick" data-lookpick><img src="{}" alt="Foto del look" draggable="false">'
+            '<div class="lookpick__dots" data-lookpick-dots></div></div>'
+            '<p class="lookpick__help" data-lookpick-help>1) Haz clic en la fila de una prenda (tabla de abajo). '
+            '2) Haz clic en la foto justo sobre esa prenda: su n\u00famero queda ah\u00ed. '
+            '3) Repite con cada prenda y pulsa Guardar. Puedes volver a hacer clic para moverlo.</p>',
+            obj.image.build_url(width=900, crop="limit"),
+        )
