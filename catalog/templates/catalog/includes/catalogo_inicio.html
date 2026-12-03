@@ -1,0 +1,14 @@
+{% load static %}{% if escenas %}
+<!-- Capa 3b: catalogo de looks debajo de los medios de pago (v19) -->
+<div class="stack-panel home-catalogo">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/catalogo.css' %}">
+    <div class="home-catalogo__head">
+        <span class="home-catalogo__kicker">Cat&aacute;logo &middot; Looks</span>
+        <a class="home-catalogo__link" href="{% url 'catalog:category_list' %}">Ver cat&aacute;logo completo &rarr;</a>
+    </div>
+    {% include "catalog/includes/escenas.html" %}
+    <script src="{% static 'js/scrolly.js' %}" defer></script>
+    <script src="{% static 'js/look.js' %}" defer></script>
+</div>
+{% endif %}
