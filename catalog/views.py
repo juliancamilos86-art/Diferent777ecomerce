@@ -30,8 +30,15 @@ def _paginar(request, queryset):
 
 
 def category_list(request):
-    """Catalogo: una escena por categoria (recorrido al desplazarse) con sus prendas y un "recibo"."""
+    """
+    Catalogo: una escena por categoria (recorrido al desplazarse) con sus prendas y un "recibo".
+    Si la categoria tiene un Look activo, la foto central es el modelo con un numero sobre cada prenda.
+    """
     from decimal import Decimal
+
+    from django.db.models import Prefetch
+
+    from .models import Look, LookItem
 
     categorias = list(Category.objects.all())
     productos = attach_promotions(
@@ -43,17 +50,56 @@ def category_list(request):
         if p.default_color:
             por_categoria.setdefault(p.category_id, []).append(p)
 
+    prendas_look = (
+        LookItem.objects.filter(product__is_active=True)
+        .select_related("product__category")
+        .prefetch_related("product__colors")
+    )
+    looks = {}
+    for look in Look.objects.filter(is_active=True).prefetch_related(Prefetch("items", queryset=prendas_look)):
+        looks.setdefault(look.category_id, look)
+    attach_promotions([it.product for look in looks.values() for it in look.items.all()])
+
+    def pct(valor):
+        return f"{float(valor):.2f}"
+
     escenas = []
     for c in categorias:
         items = por_categoria.get(c.id, [])
-        ticket = items[:3]
+        look = looks.get(c.id)
+        puntos = []
+        if look:
+            validos = [it for it in look.items.all() if it.product.default_color]
+            for k, it in enumerate(validos, start=1):
+                ubicado = it.pos_x is not None and it.pos_y is not None
+                puntos.append(
+                    {
+                        "n": f"{k:02d}",
+                        "p": it.product,
+                        "label": it.label,
+                        "x": pct(it.pos_x) if ubicado else "",
+                        "y": pct(it.pos_y) if ubicado else "",
+                    }
+                )
+        if puntos:
+            satelites = puntos[:6]
+            ticket = puntos[:8]
+        else:
+            satelites = [{"n": "", "p": p} for p in (items[:5] if c.icon or look else items[1:6])]
+            ticket = [{"n": "", "p": p, "label": ""} for p in items[:3]]
+        if look:
+            hero = look.image
+        else:
+            hero = c.icon if c.icon else (items[0].default_color.image if items else None)
         escenas.append(
             {
                 "category": c,
-                "hero": c.icon if c.icon else (items[0].default_color.image if items else None),
-                "satelites": items[:5] if c.icon else items[1:6],
+                "look": look,
+                "puntos": puntos,
+                "hero": hero,
+                "satelites": satelites,
                 "ticket": ticket,
-                "total": sum((p.current_price for p in ticket), Decimal("0")),
+                "total": sum((t["p"].current_price for t in ticket), Decimal("0")),
                 "count": len(items),
                 "desde": min((p.current_price for p in items), default=None),
             }
