@@ -158,3 +158,75 @@ class LookAdmin(admin.ModelAdmin):
             '3) Repite con cada prenda y pulsa Guardar. Puedes volver a hacer clic para moverlo.</p>',
             obj.image.build_url(width=900, crop="limit"),
         )
+
+
+# --- Armar looks sobre el maniqui desde el admin (v16, gratis, sin IA) ---
+from django.utils.safestring import mark_safe as _mark_safe_v16  # noqa: E402
+
+from .models import Look as _LookV16  # noqa: E402
+
+_BaseLookV16 = admin.site._registry[_LookV16].__class__
+_BaseInlineV16 = _BaseLookV16.inlines[0]
+
+
+class LookItemManiquiInline(_BaseInlineV16):
+    fields = tuple(_BaseInlineV16.fields) + ("zona",)
+
+
+def _campos_v16(campos):
+    campos = [c for c in campos if c != "armar_maniqui"]
+    pos = campos.index("order") + 1 if "order" in campos else len(campos)
+    return tuple(campos[:pos] + ["armar_maniqui"] + campos[pos:])
+
+
+admin.site.unregister(_LookV16)
+
+
+@admin.register(_LookV16)
+class LookManiquiAdmin(_BaseLookV16):
+    fields = _campos_v16(_BaseLookV16.fields)
+    readonly_fields = tuple(_BaseLookV16.readonly_fields) + ("armar_maniqui",)
+    inlines = [LookItemManiquiInline]
+
+    class Media:
+        css = {"all": ("css/admin-maniqui.css",)}
+        js = ("js/admin-maniqui.js",)
+
+    @admin.display(description="Armar el look sobre el maniqu\u00ed")
+    def armar_maniqui(self, obj):
+        from django.utils.html import json_script
+
+        from .maniqui import CAJAS, MANIQUI_SVG, NOMBRES, ORDEN, zona_de
+        from .models import Product
+
+        productos = {}
+        for p in Product.objects.filter(is_active=True).select_related("category").prefetch_related("colors"):
+            color = p.default_color
+            if not color:
+                continue
+            png = getattr(color, "imagen_maniqui", None)
+            productos[str(p.pk)] = {
+                "nombre": p.name,
+                "zona": zona_de(p) or "",
+                "img": (png or color.image).build_url(width=600, crop="limit"),
+                "mini": color.image.build_url(width=160, crop="limit"),
+                "png": bool(png),
+            }
+        datos = {
+            "productos": productos,
+            "zonas": [{"clave": z, "nombre": NOMBRES[z], "caja": CAJAS[z]} for z in ORDEN],
+        }
+        if obj and obj.pk and obj.image:
+            aviso = "Este look usa la foto del modelo. Para armarlo sobre el maniqu\u00ed, borra la foto (casilla Limpiar) y guarda."
+        else:
+            aviso = "Elige una prenda por zona. Se agrega sola en la tabla de abajo; luego pulsa Guardar."
+        return format_html(
+            '<div class="mqa" data-maniqui>'
+            '<div class="mqa__escena"><div class="mqa__maniqui">{}<div class="mqa__capas" data-mqa-capas></div></div></div>'
+            '<div class="mqa__panel"><p class="mqa__aviso" data-mqa-aviso>{}</p>'
+            '<div class="mqa__tabs" data-mqa-tabs></div><div class="mqa__galeria" data-mqa-galeria></div></div>'
+            "</div>{}",
+            _mark_safe_v16(MANIQUI_SVG),
+            aviso,
+            json_script(datos, "maniqui-productos"),
+        )

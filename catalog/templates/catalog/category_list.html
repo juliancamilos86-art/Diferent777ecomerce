@@ -24,9 +24,13 @@
             <h2 class="scene__title"><a href="{{ e.category.get_absolute_url }}">{{ e.category.name }}</a></h2>
             <p class="scene__meta">{{ e.count }} prenda{{ e.count|pluralize }}{% if e.desde %} &middot; Desde {{ e.desde|cop }}{% endif %}</p>
 
-            <div class="scene__hero{% if e.look %} scene__hero--look{% endif %}" data-hero>
-                {% if e.hero %}
+            <div class="scene__hero{% if e.maniqui %} scene__hero--maniqui{% elif e.look %} scene__hero--look{% endif %}" data-hero>
+                {% if e.maniqui or e.hero %}
+                    {% if e.maniqui %}
+                    <div class="mq">{{ maniqui_svg|safe }}{% for c in e.capas %}<img class="mq__capa mq--{{ c.zona }}{% if not c.png %} is-foto{% endif %}" src="{{ c.img|cdn:'w_700' }}" alt="{{ c.nombre }}" loading="lazy" decoding="async">{% endfor %}</div>
+                    {% else %}
                     <img src="{{ e.hero|cdn:'w_900' }}" alt="{% if e.look %}{{ e.look }}{% else %}{{ e.category.name }}{% endif %}" decoding="async" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+                    {% endif %}
                     {% for it in e.puntos %}{% if it.x %}
                     <button type="button" class="look__dot" style="left: {{ it.x }}%; top: {{ it.y }}%;" data-look-dot="{{ it.n }}" data-name="{{ it.p.name }}" data-label="{{ it.label }}" data-price="{{ it.p.current_price|cop }}"{% if it.p.has_discount %} data-old="{{ it.p.price|cop }}"{% endif %} data-url="{{ it.p.get_absolute_url }}" data-img="{{ it.p.default_color.image|cdn:'w_240' }}" aria-label="Prenda {{ it.n }}: {{ it.p.name }}"><span>{{ it.n }}</span></button>
                     {% endif %}{% endfor %}

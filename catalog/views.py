@@ -33,12 +33,31 @@ def category_list(request):
     """
     Catalogo: una escena por categoria (recorrido al desplazarse) con sus prendas y un "recibo".
     Si la categoria tiene un Look activo, la foto central es el modelo con un numero sobre cada prenda.
+    Las prendas que no se ubicaron a mano en el admin se ubican solas segun su tipo.
+    Si el look no tiene foto, se arma sobre el maniqui con las prendas que eligio el admin.
     """
     from decimal import Decimal
 
+    import re
+    import unicodedata
+
     from django.db.models import Prefetch
 
+    from .maniqui import CENTROS, MANIQUI_SVG, zona_item
     from .models import Look, LookItem
+
+    ZONAS = [
+        (r"\b(gorr|cachucha|sombrero|beanie|visera|cap\b|bucket)", (50, 10)),
+        (r"\b(gafa|lente|sunglass)", (50, 17)),
+        (r"\b(cadena|collar|chain|bufanda)", (50, 30)),
+        (r"\b(camiset|camis|polo|hoodie|buzo|saco|chaquet|chompa|top\b|blusa|crop|jersey|chaleco|sueter|t-shirt|tshirt|oversize)", (50, 40)),
+        (r"\b(reloj|pulsera|manilla|anillo)", (30, 52)),
+        (r"\b(correa|cinturon|rinonera|canguro)", (50, 56)),
+        (r"\b(pantal|jean|jogger|cargo|baggy|short|bermuda|falda|sudadera)", (50, 70)),
+        (r"\b(media|calcetin)", (50, 88)),
+        (r"\b(zapat|tenis|sneaker|bota|botin|calzado|chancla|sandalia|shoe|air ?force|jordan|dunk|yeezy|vans\b|converse|new balance|crocs)", (50, 93)),
+    ]
+    DESPLAZAR = [0, -14, 14, -24, 24]
 
     categorias = list(Category.objects.all())
     productos = attach_promotions(
@@ -63,24 +82,55 @@ def category_list(request):
     def pct(valor):
         return f"{float(valor):.2f}"
 
+    def zona_auto(it):
+        """Ubica sola una prenda sin numero segun su tipo (gorra arriba, zapatos abajo...)."""
+        textos = [it.label, it.product.name, it.product.category.name, it.product.category.slug]
+        for texto in textos:
+            plano = unicodedata.normalize("NFKD", (texto or "").lower()).encode("ascii", "ignore").decode()
+            for patron, punto in ZONAS:
+                if re.search(patron, plano):
+                    return punto
+        return None
+
     escenas = []
     for c in categorias:
         items = por_categoria.get(c.id, [])
         look = looks.get(c.id)
         puntos = []
+        capas = []
+        maniqui = bool(look) and not look.image
         if look:
             validos = [it for it in look.items.all() if it.product.default_color]
+            usadas = {}
+            ocupadas = set()
+            libres = 0
             for k, it in enumerate(validos, start=1):
-                ubicado = it.pos_x is not None and it.pos_y is not None
-                puntos.append(
-                    {
-                        "n": f"{k:02d}",
-                        "p": it.product,
-                        "label": it.label,
-                        "x": pct(it.pos_x) if ubicado else "",
-                        "y": pct(it.pos_y) if ubicado else "",
-                    }
-                )
+                zona_m = zona_item(it) if maniqui else None
+                en_maniqui = bool(zona_m) and zona_m not in ocupadas
+                if en_maniqui:
+                    ocupadas.add(zona_m)
+                    color = it.product.default_color
+                    png = getattr(color, "imagen_maniqui", None)
+                    capas.append({"zona": zona_m, "img": png if png else color.image, "png": bool(png), "nombre": it.product.name})
+                if it.pos_x is not None and it.pos_y is not None:
+                    x, y = float(it.pos_x), float(it.pos_y)
+                elif maniqui:
+                    if en_maniqui:
+                        x, y = CENTROS[zona_m]
+                    else:
+                        x, y = 86, min(92, 14 + 13 * libres)
+                        libres += 1
+                else:
+                    zona = zona_auto(it)
+                    if zona:
+                        veces = usadas.get(zona, 0)
+                        usadas[zona] = veces + 1
+                        x = min(95, max(5, zona[0] + DESPLAZAR[veces % len(DESPLAZAR)]))
+                        y = zona[1]
+                    else:
+                        x, y = 86, min(92, 14 + 13 * libres)
+                        libres += 1
+                puntos.append({"n": f"{k:02d}", "p": it.product, "label": it.label, "x": pct(x), "y": pct(y)})
         if puntos:
             satelites = puntos[:6]
             ticket = puntos[:8]
@@ -88,13 +138,15 @@ def category_list(request):
             satelites = [{"n": "", "p": p} for p in (items[:5] if c.icon or look else items[1:6])]
             ticket = [{"n": "", "p": p, "label": ""} for p in items[:3]]
         if look:
-            hero = look.image
+            hero = look.image or None
         else:
             hero = c.icon if c.icon else (items[0].default_color.image if items else None)
         escenas.append(
             {
                 "category": c,
                 "look": look,
+                "maniqui": maniqui,
+                "capas": capas,
                 "puntos": puntos,
                 "hero": hero,
                 "satelites": satelites,
@@ -104,7 +156,10 @@ def category_list(request):
                 "desde": min((p.current_price for p in items), default=None),
             }
         )
-    return render(request, "catalog/category_list.html", {"categories": categorias, "escenas": escenas})
+    return render(
+        request, "catalog/category_list.html",
+        {"categories": categorias, "escenas": escenas, "maniqui_svg": MANIQUI_SVG},
+    )
 
 
 def product_search(request):
