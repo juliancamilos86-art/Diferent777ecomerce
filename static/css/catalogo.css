@@ -263,3 +263,6 @@
 .look__dot:focus-visible { outline: none; }
 .look__dot:focus-visible .look__tag { outline: 2px solid var(--accent-3); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .look__pin::after { animation: none; } }
+
+/* ---- Catalogo por looks (v18): titulos largos en una linea sin tapar las prendas ---- */
+.scrolly.is-live .scene[data-look] .scene__title { font-size: clamp(2.6rem, 6vw, 6.2rem); max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

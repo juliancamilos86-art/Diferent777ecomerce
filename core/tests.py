@@ -393,8 +393,73 @@ class ExtrasTests(TestCase):
         self.assertIn('class="look__dot look__dot--der" style="left: 80.00%; top: 40.00%; width: 17.00%;"', html)
         self.assertIn('class="look__dot look__dot--der" style="left: 50.00%; top: 8.00%; width: 47.00%;"', html)
         self.assertIn('<span class="look__tag">01</span>', html)
-        self.assertIn('class="scene" data-look id="col-camisetas"', html)
+        self.assertIn('class="scene" data-look id="col-look-', html)
         self.assertIn("data-scene>", html)
+
+    def test_catalogo_por_looks(self):
+        from catalog.models import Look, LookItem
+
+        camiseta = make_product(name="Camiseta Look", price="80000", colors=1)
+        jean = make_product(name="Jean Look", price="120000", colors=1)
+        azul = Look.objects.create(title="Look Azul", image="demo/azul", order=1)
+        negro = Look.objects.create(title="Look Negro", order=2)
+        LookItem.objects.create(look=azul, product=camiseta, order=1)
+        LookItem.objects.create(look=negro, product=jean, order=1)
+        html = self.client.get("/catalogo/").content.decode()
+        self.assertEqual(html.count("data-scene>"), 2)
+        self.assertLess(html.index("Look Azul"), html.index("Look Negro"))
+        self.assertIn(f'href="/catalogo/look/{azul.pk}/"', html)
+        self.assertIn(f'id="col-look-{negro.pk}"', html)
+        self.assertIn("scene__hero--maniqui", html)
+        self.assertIn("Outfit $80.000", html)
+        self.assertIn('href="/catalogo/camisetas/"', html)
+
+    def test_outfit_detalle_y_compra(self):
+        from catalog.models import Look, LookItem
+
+        camiseta = make_product(name="Camiseta Outfit", price="80000", sizes=("S", "M"), colors=1)
+        jean = make_product(name="Jean Outfit", price="120000", sizes=(), colors=2)
+        gorra = make_product(name="Gorra Outfit", price="40000", sizes=(), colors=1)
+        look = Look.objects.create(title="Outfit Calle", image="demo/calle")
+        it_cam = LookItem.objects.create(look=look, product=camiseta, order=1)
+        it_jean = LookItem.objects.create(look=look, product=jean, order=2)
+        LookItem.objects.create(look=look, product=gorra, order=3)
+        url = f"/catalogo/look/{look.pk}/"
+        r = self.client.get(url)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Outfit Calle")
+        self.assertContains(r, 'name="incluir"', count=3)
+        self.assertContains(r, f'name="talla_{it_cam.pk}"')
+        self.assertContains(r, f'name="color_{it_jean.pk}"', count=2)
+        self.assertContains(r, "$240.000")
+        self.assertContains(r, "js/outfit.js")
+        talla_m = camiseta.sizes.get(name="M")
+        color_2 = jean.colors.exclude(is_default=True).first()
+        r = self.client.post(url + "agregar/", {
+            "incluir": [it_cam.pk, it_jean.pk],
+            f"talla_{it_cam.pk}": talla_m.pk,
+            f"color_{it_jean.pk}": color_2.pk,
+        })
+        self.assertRedirects(r, "/carrito/", fetch_redirect_response=False)
+        lineas = list(self.client.session["cart"].values())
+        self.assertEqual(len(lineas), 2)
+        self.assertIn({"product_id": camiseta.pk, "color_id": camiseta.default_color.pk, "size_id": talla_m.pk, "quantity": 1}, lineas)
+        self.assertIn({"product_id": jean.pk, "color_id": color_2.pk, "size_id": None, "quantity": 1}, lineas)
+
+    def test_outfit_sin_talla_no_agrega_nada(self):
+        from catalog.models import Look, LookItem
+
+        camiseta = make_product(name="Camiseta Talla", price="80000", sizes=("S",), colors=1)
+        gorra = make_product(name="Gorra Talla", price="40000", sizes=(), colors=1)
+        look = Look.objects.create(title="Sin talla")
+        a = LookItem.objects.create(look=look, product=camiseta, order=1)
+        b = LookItem.objects.create(look=look, product=gorra, order=2)
+        r = self.client.post(f"/catalogo/look/{look.pk}/agregar/", {"incluir": [a.pk, b.pk]})
+        self.assertRedirects(r, f"/catalogo/look/{look.pk}/", fetch_redirect_response=False)
+        self.assertFalse(self.client.session.get("cart"))
+        r = self.client.post(f"/catalogo/look/{look.pk}/agregar/", {"incluir": []})
+        self.assertFalse(self.client.session.get("cart"))
+        self.assertEqual(self.client.get("/catalogo/look/999999/").status_code, 404)
 
     def test_desktop_header_is_original(self):
         call_command("seed_tienda")

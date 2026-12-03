@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ titulo }} - {{ site_name }}{% endblock %}
+{% block meta_description %}{{ titulo }}: compra el outfit completo de {{ site_name }} o solo las prendas que quieras.{% endblock %}
+
+{% block extra_css %}<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/catalogo.css' %}">
+<link rel="stylesheet" href="{% static 'css/outfit.css' %}">{% endblock %}
+
+{% block content %}
+<section class="outfit" data-scrolly>
+    <a class="outfit__volver" href="{% url 'catalog:category_list' %}">&larr; Volver al cat&aacute;logo</a>
+
+    <div class="outfit__grid">
+        <div class="outfit__foto" data-scene>
+            {% include "catalog/includes/look_hero.html" with e=e primero=True %}
+        </div>
+
+        <form class="outfit__panel" method="post" action="{% url 'catalog:look_add_to_cart' look.pk %}" data-outfit>
+            {% csrf_token %}
+            <p class="outfit__kicker">Outfit completo</p>
+            <h1 class="outfit__title">{{ titulo }}</h1>
+            <p class="outfit__meta"><b data-outfit-count>{{ prendas|length }}</b> prenda{{ prendas|length|pluralize }} &middot; Quita lo que no quieras y elige color y talla.</p>
+
+            <ul class="outfit__items">
+                {% for it in prendas %}
+                <li class="oitem" data-outfit-item data-valor="{{ it.valor }}" data-look-n="{{ it.n }}">
+                    <input class="oitem__check" type="checkbox" name="incluir" value="{{ it.item_id }}" id="inc-{{ it.item_id }}" checked>
+                    <img class="oitem__img" src="{{ it.color_def.image|cdn:'w_240' }}" alt="" loading="lazy" decoding="async" data-oitem-img>
+                    <div class="oitem__info">
+                        <p class="oitem__top"><span class="oitem__n">{{ it.n }}</span>{% if it.label %}<span class="oitem__label">{{ it.label }}</span>{% endif %}</p>
+                        <a class="oitem__nombre" href="{{ it.p.get_absolute_url }}">{{ it.p.name }}</a>
+                        <p class="oitem__precio">{{ it.p.current_price|cop }}{% if it.p.has_discount %} <s>{{ it.p.price|cop }}</s>{% endif %}</p>
+                        {% if it.colores|length > 1 %}
+                        <div class="oitem__colores" role="radiogroup" aria-label="Color de {{ it.p.name }}">
+                            {% for c in it.colores %}<label class="oitem__color" title="{{ c.name }}"><input type="radio" name="color_{{ it.item_id }}" value="{{ c.pk }}" data-img="{{ c.image|cdn:'w_240' }}"{% if c.pk == it.color_def.pk %} checked{% endif %}><span style="background: {{ c.hex_code }};"></span></label>{% endfor %}
+                        </div>
+                        {% endif %}
+                        {% if it.tallas %}
+                        <select class="oitem__talla" name="talla_{{ it.item_id }}" required aria-label="Talla de {{ it.p.name }}">
+                            <option value="">Elige tu talla</option>
+                            {% for t in it.tallas %}<option value="{{ t.pk }}"{% if not t.is_available %} disabled{% endif %}>{{ t.name }}{% if not t.is_available %} (agotada){% endif %}</option>{% endfor %}
+                        </select>
+                        {% endif %}
+                    </div>
+                    <label class="oitem__quitar" for="inc-{{ it.item_id }}"><span class="si">Quitar</span><span class="no">Volver a agregar</span></label>
+                </li>
+                {% empty %}
+                <li class="oitem oitem--vacio">Este outfit todav&iacute;a no tiene prendas disponibles.</li>
+                {% endfor %}
+            </ul>
+
+            <div class="outfit__resumen">
+                <p class="outfit__total"><span>Total del outfit</span><b data-outfit-total>{{ total|cop }}</b></p>
+                <button type="submit" class="btn btn-accent btn-lg rounded-pill w-100" data-outfit-btn{% if not prendas %} disabled{% endif %}>Agregar outfit al carrito</button>
+                <p class="outfit__nota">Puedes comprar el outfit completo o solo las prendas que dejes marcadas.</p>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/look.js' %}" defer></script>
+<script src="{% static 'js/outfit.js' %}" defer></script>{% endblock %}
