@@ -371,3 +371,47 @@ class LookItem(models.Model):
 
     def __str__(self):
         return self.label or self.product.name
+
+
+class Vitrina(models.Model):
+    """
+    Vitrina de la portada (efecto del video): el mismo modelo con dos looks. Al pasar el mouse
+    se revela el otro look en un circulo; con un clic se queda. Cambian titulo, textos, precios y prendas.
+    Las dos fotos salen de los Looks elegidos: mismo modelo, misma pose y mismo encuadre.
+    """
+
+    look_a = models.ForeignKey(
+        "Look", on_delete=models.CASCADE, related_name="vitrinas_a", verbose_name="Look principal (A)",
+        help_text="El que se ve primero. Su foto debe ser del modelo con este outfit (ideal PNG sin fondo, 1200 x 1500).",
+    )
+    look_b = models.ForeignKey(
+        "Look", on_delete=models.CASCADE, related_name="vitrinas_b", verbose_name="Look que se revela (B)",
+        help_text="Mismo modelo, misma pose y mismo encuadre que el A, con el otro outfit.",
+    )
+    titulo_a = models.CharField("T\u00edtulo con el look A", max_length=60, default="Nueva colecci\u00f3n urbana",
+                                help_text="La primera palabra sale resaltada. Ej: Nueva colecci\u00f3n urbana")
+    titulo_b = models.CharField("T\u00edtulo con el look B", max_length=60, default="Nueva colecci\u00f3n verano")
+    etiqueta_a = models.CharField("Etiqueta A", max_length=40, blank=True, default="Edici\u00f3n urbana \u00b7 limitada")
+    etiqueta_b = models.CharField("Etiqueta B", max_length=40, blank=True, default="Edici\u00f3n verano \u00b7 limitada")
+    descripcion_a = models.CharField("Descripci\u00f3n A", max_length=180, blank=True)
+    descripcion_b = models.CharField("Descripci\u00f3n B", max_length=180, blank=True)
+    is_active = models.BooleanField("Activa", default=True)
+    order = models.PositiveIntegerField("Orden", default=0, help_text="Si hay varias activas, se muestra la de menor orden.")
+
+    class Meta:
+        verbose_name = "Vitrina de la portada (modelo con 2 looks)"
+        verbose_name_plural = "Vitrinas de la portada (modelo con 2 looks)"
+        ordering = ["order", "-id"]
+
+    def __str__(self):
+        return f"{self.titulo_a} / {self.titulo_b}"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if self.look_a_id and self.look_a_id == self.look_b_id:
+            raise ValidationError("Elige dos looks distintos (A y B).")
+        for campo in ("look_a", "look_b"):
+            look = getattr(self, campo, None) if getattr(self, campo + "_id", None) else None
+            if look is not None and not look.image:
+                raise ValidationError({campo: "Este look no tiene foto del modelo. Sube la foto en el look."})

@@ -230,3 +230,36 @@ class LookManiquiAdmin(_BaseLookV16):
             aviso,
             json_script(datos, "maniqui-productos"),
         )
+
+
+# --- Vitrina de la portada: modelo con 2 looks (v20) ---
+from .models import Vitrina  # noqa: E402
+
+
+@admin.register(Vitrina)
+class VitrinaAdmin(admin.ModelAdmin):
+    list_display = ("__str__", "look_a", "look_b", "is_active", "order")
+    list_editable = ("is_active", "order")
+    fieldsets = (
+        ("Looks (mismo modelo, misma pose)", {"fields": ("look_a", "look_b", "vista_previa")}),
+        ("Textos del look A", {"fields": ("titulo_a", "etiqueta_a", "descripcion_a")}),
+        ("Textos del look B", {"fields": ("titulo_b", "etiqueta_b", "descripcion_b")}),
+        ("Publicaci\u00f3n", {"fields": ("is_active", "order")}),
+    )
+    readonly_fields = ("vista_previa",)
+
+    @admin.display(description="Vista previa")
+    def vista_previa(self, obj):
+        if not obj or not obj.pk:
+            return "Guarda para ver las dos fotos lado a lado."
+        partes = []
+        for etiqueta, look in (("A", obj.look_a), ("B", obj.look_b)):
+            if look and look.image:
+                partes.append(format_html(
+                    '<figure style="display:inline-block;margin:0 12px 0 0;text-align:center">'
+                    '<img src="{}" style="height:220px;border-radius:8px;background:#101018"><figcaption>Look {}</figcaption></figure>',
+                    look.image.build_url(height=440, crop="limit"), etiqueta,
+                ))
+        from django.utils.safestring import mark_safe
+
+        return mark_safe("".join(str(p) for p in partes)) if partes else "Los looks no tienen foto."
