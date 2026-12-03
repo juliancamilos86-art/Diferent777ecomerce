@@ -290,7 +290,7 @@ class ExtrasTests(TestCase):
         LookItem.objects.create(look=look, product=zapatos, label="Zapatos", order=3)
         LookItem.objects.create(look=look, product=oculto, label="X", pos_x=Decimal("1"), pos_y=Decimal("1"), order=4)
         html = self.client.get("/catalogo/").content.decode()
-        self.assertEqual(html.count("data-look-dot="), 2)
+        self.assertEqual(html.count("data-look-dot="), 3)
         self.assertIn("left: 48.25%; top: 62.00%;", html)
         self.assertIn("demo/look1", html)
         self.assertIn("Look urbano", html)
@@ -322,6 +322,60 @@ class ExtrasTests(TestCase):
         r = self.client.get(f"/admin/catalog/look/{look.pk}/change/")
         self.assertContains(r, "data-lookpick")
         self.assertContains(r, "js/admin-look.js")
+        self.assertEqual(self.client.get("/admin/catalog/look/").status_code, 200)
+
+    def test_maniqui_en_catalogo(self):
+        from catalog.models import Look, LookItem
+
+        gorra = make_product(name="Gorra Maniqui", price="40000", colors=1)
+        camiseta = make_product(name="Camiseta Maniqui", price="60000", colors=1)
+        jean = make_product(name="Jean Maniqui", price="100000", colors=1)
+        tenis = make_product(name="Tenis Maniqui", price="200000", colors=1)
+        reloj = make_product(name="Reloj Maniqui", price="90000", colors=1)
+        color = camiseta.default_color
+        color.imagen_maniqui = "demo/camiseta-png"
+        color.save()
+        look = Look.objects.create(category=camiseta.category, title="Look maniqui")
+        for k, p in enumerate([gorra, camiseta, jean, tenis, reloj], start=1):
+            LookItem.objects.create(look=look, product=p, order=k)
+        html = self.client.get("/catalogo/").content.decode()
+        self.assertIn("scene__hero--maniqui", html)
+        self.assertEqual(html.count('class="mq__capa'), 4)
+        self.assertIn('class="mq__capa mq--arriba"', html)
+        self.assertIn('class="mq__capa mq--gorra is-foto"', html)
+        self.assertIn("demo/camiseta-png", html)
+        self.assertIn("left: 50.00%; top: 6.50%;", html)
+        self.assertIn("left: 50.00%; top: 67.50%;", html)
+        self.assertIn("left: 86.00%; top: 14.00%;", html)
+        self.assertEqual(html.count("data-look-dot="), 5)
+        self.assertIn("$490.000", html)
+
+    def test_maniqui_zona_elegida_por_admin(self):
+        from catalog.models import Look, LookItem
+
+        camiseta = make_product(name="Camiseta Base", price="50000", colors=1)
+        rara = make_product(name="Prenda Rara", price="10000", colors=1)
+        rara.category = Category.objects.create(name="Varios", slug="varios")
+        rara.save()
+        look = Look.objects.create(category=camiseta.category)
+        LookItem.objects.create(look=look, product=rara, zona="abajo")
+        html = self.client.get("/catalogo/").content.decode()
+        self.assertIn('class="mq__capa mq--abajo is-foto"', html)
+        self.assertIn("left: 50.00%; top: 67.50%;", html)
+
+    def test_maniqui_admin(self):
+        from catalog.models import Look
+
+        jefe = User.objects.create_superuser("jefe_mq", "mq@x.co", "clave-mq-777")
+        self.client.force_login(jefe)
+        make_product(name="Gorra Admin MQ", price="30000", colors=1)
+        r = self.client.get("/admin/catalog/look/add/")
+        self.assertContains(r, "data-maniqui")
+        self.assertContains(r, 'id="maniqui-productos"')
+        self.assertContains(r, "js/admin-maniqui.js")
+        self.assertContains(r, '"zona": "gorra"')
+        look = Look.objects.create(category=Category.objects.get(slug="camisetas"))
+        self.assertContains(self.client.get(f"/admin/catalog/look/{look.pk}/change/"), "data-maniqui")
         self.assertEqual(self.client.get("/admin/catalog/look/").status_code, 200)
 
     def test_desktop_header_is_original(self):
