@@ -30,9 +30,35 @@ def _paginar(request, queryset):
 
 
 def category_list(request):
-    """Listado de todas las categorias (usado tambien en el menu de navegacion)."""
-    categories = Category.objects.all()
-    return render(request, "catalog/category_list.html", {"categories": categories})
+    """Catalogo: una escena por categoria (recorrido al desplazarse) con sus prendas y un "recibo"."""
+    from decimal import Decimal
+
+    categorias = list(Category.objects.all())
+    productos = attach_promotions(
+        Product.objects.filter(is_active=True).select_related("category").prefetch_related("colors")
+    )
+    productos.sort(key=lambda p: (not p.destacado, not p.has_discount, -p.created_at.timestamp()))
+    por_categoria = {}
+    for p in productos:
+        if p.default_color:
+            por_categoria.setdefault(p.category_id, []).append(p)
+
+    escenas = []
+    for c in categorias:
+        items = por_categoria.get(c.id, [])
+        ticket = items[:3]
+        escenas.append(
+            {
+                "category": c,
+                "hero": c.icon if c.icon else (items[0].default_color.image if items else None),
+                "satelites": items[:5] if c.icon else items[1:6],
+                "ticket": ticket,
+                "total": sum((p.current_price for p in ticket), Decimal("0")),
+                "count": len(items),
+                "desde": min((p.current_price for p in items), default=None),
+            }
+        )
+    return render(request, "catalog/category_list.html", {"categories": categorias, "escenas": escenas})
 
 
 def product_search(request):

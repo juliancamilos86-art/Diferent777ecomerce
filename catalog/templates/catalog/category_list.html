@@ -1,70 +1,84 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Cat&#225;logo - {{ site_name }}{% endblock %}
+{% block title %}Catálogo - {{ site_name }}{% endblock %}
+{% block meta_description %}Explora las colecciones de {{ site_name }}: {% for c in categories %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% endblock %}
+
+{% block extra_css %}<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/catalogo.css' %}">{% endblock %}
 
 {% block content %}
-<section class="section pt-0 cat-section category-page">
+<h1 class="visually-hidden">Catálogo de {{ site_name }}</h1>
 
-    <header class="category-intro container">
-        <span class="eyebrow category-eyebrow">Cat&#225;logo / DIFFERENT 777 COLLECTIONS</span>
-        <h1 class="section-title title-rgb category-heading">Nuestras categor&#237;as</h1>
-        <p class="text-muted category-description">
-            Explora cada l&#237;nea y encuentra tu pr&#243;ximo outfit.
-            Explora nuestras colecciones y encuentra las prendas que hablan por ti.
-        </p>
-        <div class="category-intro-line"></div>
-    </header>
+{% if escenas %}
+<section class="scrolly" data-scrolly style="--scenes: {{ escenas|length }};" aria-label="Colecciones">
+    <div class="scrolly__stage">
+        <ol class="scrolly__index" aria-label="Ir a una colección">
+            {% for e in escenas %}
+            <li><a href="#col-{{ e.category.slug }}" data-scene-link="{{ forloop.counter0 }}"><span>{{ forloop.counter|stringformat:"02d" }}</span><em>{{ e.category.name }}</em></a></li>
+            {% endfor %}
+        </ol>
 
-    {% if categories %}
-    <div class="cat-grid category-grid">
-        {% for category in categories %}
-        <a href="{{ category.get_absolute_url }}"
-           class="cat-tile category-card"
-           aria-label="Explorar colecci&#243;n {{ category.name }}">
+        {% for e in escenas %}
+        <article class="scene" id="col-{{ e.category.slug }}" data-scene>
+            <h2 class="scene__title"><a href="{{ e.category.get_absolute_url }}">{{ e.category.name }}</a></h2>
+            <p class="scene__meta">{{ e.count }} prenda{{ e.count|pluralize }}{% if e.desde %} · Desde {{ e.desde|cop }}{% endif %}</p>
 
-            <div class="category-card__media">
-                {% if category.icon %}
-                    <img
-                        src="{{ category.icon.url }}"
-                        alt="{{ category.name }}"
-                        loading="lazy"
-                        decoding="async">
+            <div class="scene__hero" data-hero>
+                {% if e.hero %}
+                    <img src="{{ e.hero|cdn:'w_900' }}" alt="{{ e.category.name }}" decoding="async" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
                 {% else %}
-                    <div class="cat-tile__placeholder category-card__placeholder">
-                        <i class="bi bi-grid"></i>
-                    </div>
+                    <span class="scene__ph"><i class="bi bi-grid"></i></span>
                 {% endif %}
-
-                <div class="category-card__overlay"></div>
-
-                <div class="cat-tile__info category-card__content">
-                    <span class="category-card__eyebrow">COLECCI&#211;N 777</span>
-                    <h2 class="cat-tile__name category-card__name">{{ category.name }}</h2>
-                    <span class="cat-tile__link category-card__action">
-                        VER COLECCI&#211;N
-                        <span aria-hidden="true">&#8599;</span>
-                    </span>
-                </div>
             </div>
-        </a>
+
+            <div class="scene__sats">
+                {% for p in e.satelites %}
+                <a class="scene__sat" data-sat href="{{ p.get_absolute_url }}" aria-label="{{ p.name }}">
+                    <img src="{{ p.default_color.image|cdn:'w_520' }}" alt="{{ p.name }}" loading="lazy" decoding="async">
+                    <span class="tag">{{ p.name }} · {{ p.current_price|cop }}</span>
+                </a>
+                {% endfor %}
+            </div>
+
+            <aside class="ticket" data-ticket aria-label="Look de la colección {{ e.category.name }}">
+                <header class="ticket__head"><span>{{ e.category.name }}</span><span>{{ forloop.counter|stringformat:"02d" }}/{{ escenas|length|stringformat:"02d" }}</span></header>
+                <p class="ticket__sub">Look de la colección</p>
+                <ul class="ticket__items">
+                    {% for p in e.ticket %}
+                    <li><a href="{{ p.get_absolute_url }}">
+                        <img src="{{ p.default_color.image|cdn:'w_120' }}" alt="" loading="lazy" decoding="async">
+                        <span class="n">{{ p.name }}</span>
+                        <span class="pr">{{ p.current_price|cop }}</span>
+                    </a></li>
+                    {% empty %}
+                    <li class="soon">Muy pronto nuevas prendas.</li>
+                    {% endfor %}
+                </ul>
+                {% if e.ticket %}<p class="ticket__total"><span>Total del look</span><b>{{ e.total|cop }}</b></p>{% endif %}
+                <a class="ticket__cta" href="{{ e.category.get_absolute_url }}">Ver colección</a>
+                <div class="ticket__bars" aria-hidden="true"></div>
+                <p class="ticket__fine">{{ site_name }} · Envíos a todo el país</p>
+            </aside>
+        </article>
         {% endfor %}
     </div>
-    {% else %}
-    <div class="container">
-        <p class="text-center text-muted py-5">
-            Pr&#243;ximamente publicaremos nuestras categor&#237;as.
-        </p>
-    </div>
-    {% endif %}
+</section>
+{% else %}
+<section class="container section text-center">
+    <p class="text-muted py-5">Pronto publicaremos nuestras categorías.</p>
+</section>
+{% endif %}
 
-    <div class="category-bottom container">
-        <p>&#191;Ya sabes lo que buscas?</p>
-        <a href="{% url 'catalog:product_search' %}"
-           class="btn btn-ghost rounded-pill px-5">
-            VER TODAS LAS PRENDAS
-            <span aria-hidden="true">&rarr;</span>
-        </a>
+<section class="scrolly-end">
+    <div class="container text-center">
+        <p class="scrolly-end__kicker">Todo el catálogo</p>
+        <div class="scrolly-end__chips">
+            {% for c in categories %}<a href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+        </div>
+        <a href="{% url 'catalog:product_search' %}" class="btn btn-accent btn-lg rounded-pill px-5 mt-4">Ver todas las prendas</a>
     </div>
-
 </section>
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/scrolly.js' %}" defer></script>{% endblock %}
