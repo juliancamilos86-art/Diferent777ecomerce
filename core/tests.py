@@ -481,6 +481,58 @@ class ExtrasTests(TestCase):
         html = self.client.get("/").content.decode()
         self.assertNotIn("home-catalogo", html)
 
+    def _vitrina(self, activa=True):
+        from catalog.models import Look, LookItem, Vitrina
+
+        cam = make_product(name="Camiseta Vitrina", price="80000", colors=1)
+        jean = make_product(name="Jean Vitrina", price="120000", colors=1)
+        a = Look.objects.create(title="Urbano", image="demo/modelo-a", is_active=False)
+        b = Look.objects.create(title="Verano", image="demo/modelo-b", is_active=False)
+        LookItem.objects.create(look=a, product=cam, label="Camiseta", order=1)
+        LookItem.objects.create(look=b, product=jean, label="Jean", order=1)
+        return Vitrina.objects.create(
+            look_a=a, look_b=b, titulo_a="Nueva coleccion urbana", titulo_b="Nueva coleccion verano", is_active=activa
+        )
+
+    def test_vitrina_en_portada_despues_de_banners(self):
+        v = self._vitrina()
+        html = self.client.get("/").content.decode()
+        self.assertIn("data-vitrina", html)
+        self.assertLess(html.index("home-vitrina"), html.index("Capa 3"))
+        self.assertIn("demo/modelo-a", html)
+        self.assertIn("demo/modelo-b", html)
+        self.assertIn("<b>Nueva</b> coleccion urbana", html)
+        self.assertIn("<b>Nueva</b> coleccion verano", html)
+        self.assertIn(f'href="/catalogo/look/{v.look_a_id}/"', html)
+        self.assertIn(f'href="/catalogo/look/{v.look_b_id}/"', html)
+        self.assertIn("$80.000", html)
+        self.assertIn("$120.000", html)
+        self.assertEqual(html.count('class="vchip '), 2)
+        self.assertIn("js/vitrina.js", html)
+        self.assertIn("css/vitrina.css", html)
+
+    def test_vitrina_inactiva_o_invalida(self):
+        from django.core.exceptions import ValidationError
+
+        from catalog.models import Look, Vitrina
+
+        v = self._vitrina(activa=False)
+        self.assertNotIn("data-vitrina", self.client.get("/").content.decode())
+        with self.assertRaises(ValidationError):
+            Vitrina(look_a=v.look_a, look_b=v.look_a, titulo_a="x", titulo_b="y").full_clean()
+        sin_foto = Look.objects.create(title="Sin foto")
+        with self.assertRaises(ValidationError):
+            Vitrina(look_a=v.look_a, look_b=sin_foto, titulo_a="x", titulo_b="y").full_clean()
+
+    def test_vitrina_admin(self):
+        v = self._vitrina()
+        jefe = User.objects.create_superuser("jefe_vt", "vt@x.co", "clave-vt-777")
+        self.client.force_login(jefe)
+        self.assertEqual(self.client.get("/admin/catalog/vitrina/add/").status_code, 200)
+        r = self.client.get(f"/admin/catalog/vitrina/{v.pk}/change/")
+        self.assertContains(r, "Look A")
+        self.assertEqual(self.client.get("/admin/catalog/vitrina/").status_code, 200)
+
     def test_desktop_header_is_original(self):
         call_command("seed_tienda")
         h = self.client.get("/").content.decode()

@@ -1,0 +1,134 @@
+/* Diferent 777 - Vitrina de la portada (v20): el mismo modelo con dos looks.
+   Usa solo las variables de color de la tienda: look A con --accent-2, look B con --accent-3. */
+.home-vitrina { position: relative; }
+.vitrina { position: relative; max-width: 1440px; margin: 0 auto; padding: 24px 16px 36px; overflow-x: clip; }
+.vitrina__titulo {
+    display: grid; margin: 0; text-align: center; position: relative; z-index: 1;
+    font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .01em;
+    font-size: clamp(2.6rem, 9.5vw, 9rem); line-height: .92; color: var(--text);
+}
+.vt { grid-area: 1 / 1; transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.vt b { font-weight: 700; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vt--a b { background-image: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+.vt--b b { background-image: linear-gradient(90deg, var(--accent-3), var(--accent-2)); }
+
+.vitrina__escena { position: relative; display: grid; gap: 18px; margin-top: 10px; }
+.vitrina__card { display: none; }
+.vitrina__modelo {
+    --mx: 50%; --my: 40%; --r: 0px;
+    position: relative; width: min(100%, 420px); aspect-ratio: 4 / 5; margin: 0 auto; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; outline: none; z-index: 3;
+}
+.vitrina__modelo:focus-visible { outline: 2px solid var(--accent-3); outline-offset: 6px; border-radius: 24px; }
+.vm {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
+    border-radius: 24px; user-select: none; -webkit-user-drag: none; pointer-events: none;
+}
+.vitrina[data-base="a"] .vm--a, .vitrina[data-base="b"] .vm--b { z-index: 1; }
+.vitrina[data-base="a"] .vm--b, .vitrina[data-base="b"] .vm--a {
+    z-index: 2;
+    -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 calc(var(--r) * .62), transparent var(--r));
+    mask-image: radial-gradient(circle at var(--mx) var(--my), #000 calc(var(--r) * .62), transparent var(--r));
+}
+
+.vchips { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity .4s var(--ease); }
+.vchip { position: absolute; display: flex; align-items: center; gap: 8px; transform: translateY(-50%); }
+.vchip--izq { flex-direction: row-reverse; transform: translate(-100%, -50%); }
+.vchip__dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--text); }
+.vchips--a .vchip__dot { background: var(--accent-2); }
+.vchips--b .vchip__dot { background: var(--accent-3); }
+.vchip__box {
+    display: grid; gap: 1px; padding: 6px 10px; border-radius: 10px; white-space: nowrap; max-width: 46vw; overflow: hidden; text-overflow: ellipsis;
+    background: rgba(7, 7, 11, .74); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 1px solid var(--line); color: var(--text); font-size: .72rem; font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+}
+.vchip__box small { font: 700 .58rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+.vchips--a .vchip__box small { color: var(--accent-2); }
+.vchips--b .vchip__box small { color: var(--accent-3); }
+
+.vitrina__pista {
+    position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); z-index: 4; white-space: nowrap; pointer-events: none;
+    padding: 6px 12px; border-radius: 999px; font-size: .72rem; font-weight: 600; color: var(--text);
+    background: rgba(7, 7, 11, .7); border: 1px solid var(--line); transition: opacity .3s var(--ease);
+}
+.vitrina:not(.is-hover) .vitrina__pista--b, .vitrina.is-hover .vitrina__pista--a { opacity: 0; }
+.vitrina__pista .pt { display: none; }
+@media (hover: none) { .vitrina__pista .pm { display: none; } .vitrina__pista .pt { display: inline; } }
+@media (max-width: 991px) {
+    .vitrina__modelo { order: -1; }
+    .vchip__box { max-width: 38vw; font-size: .66rem; }
+}
+
+.vitrina__info { display: grid; position: relative; z-index: 4; }
+.vi {
+    grid-area: 1 / 1; padding: 18px; border-radius: var(--radius-lg); border: 1px solid var(--line);
+    transition: opacity .45s var(--ease), transform .45s var(--ease);
+}
+.vi--a { background: linear-gradient(135deg, color-mix(in srgb, var(--accent-2) 38%, var(--surface)), var(--surface)); }
+.vi--b { background: linear-gradient(135deg, color-mix(in srgb, var(--accent-3) 30%, var(--surface)), var(--surface)); }
+.vi__tag {
+    display: inline-block; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06);
+    font: 700 .64rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase;
+}
+.vi__nombre { margin: 10px 0 6px; font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 2.1rem); text-transform: uppercase; }
+.vi__desc { margin: 0 0 14px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.vi__compra { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.vi__precio { font-family: var(--font-display); font-size: 1.8rem; }
+.vi__btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 20px; border-radius: 999px; text-decoration: none;
+    background: var(--text); color: var(--bg); font-weight: 700; font-size: .85rem; transition: transform .2s var(--ease);
+}
+.vi__btn:hover { transform: translateY(-2px); color: var(--bg); }
+.vi__nota { margin: 12px 0 0; color: var(--muted); font-size: .76rem; }
+
+.vitrina__comprar {
+    display: grid; place-items: center; width: 112px; height: 112px; margin: 0 auto; border-radius: 50%; text-decoration: none; text-align: center;
+    background: var(--rgb); color: var(--accent-ink); font-weight: 800; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; line-height: 1.2;
+    box-shadow: var(--glow), 0 0 0 10px rgba(255, 255, 255, .05); transition: transform .25s var(--ease), opacity .45s var(--ease); z-index: 4;
+}
+.vitrina__comprar:hover { transform: scale(1.06); color: var(--accent-ink); }
+.vitrina__thumbs { display: grid; }
+.vth { grid-area: 1 / 1; display: flex; justify-content: center; gap: 10px; transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.vth__item {
+    position: relative; display: block; width: 92px; height: 104px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+    background: var(--surface-2); text-decoration: none; transition: transform .2s var(--ease);
+}
+.vth__item:hover { transform: translateY(-3px); }
+.vth__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vth__item span {
+    position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(7, 7, 11, .82);
+    color: var(--text); font-size: .66rem; font-weight: 700;
+}
+
+/* Estado visible: A o B (el JS cambia data-estado al pasar el mouse y al hacer clic) */
+.vitrina[data-estado="a"] :is(.vt--b, .vi--b, .vchips--b, .vc--b, .vth--b),
+.vitrina[data-estado="b"] :is(.vt--a, .vi--a, .vchips--a, .vc--a, .vth--a) {
+    opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(10px);
+}
+.vitrina[data-estado="a"] .vc--b, .vitrina[data-estado="b"] .vc--a { display: none; }
+
+@media (min-width: 992px) {
+    .vitrina { min-height: calc(100vh - var(--header-h, 70px)); padding: 18px 28px 32px; display: flex; flex-direction: column; }
+    .vitrina__escena { display: block; flex: 1; height: clamp(460px, 64vh, 720px); margin-top: -3.4vw; }
+    .vitrina__card {
+        display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 66%; border-radius: 28px; overflow: hidden;
+        border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); z-index: 0;
+    }
+    .vitrina__card::before, .vitrina__card::after { content: ""; position: absolute; inset: 0; transition: opacity .6s var(--ease); }
+    .vitrina__card::before { background: linear-gradient(120deg, color-mix(in srgb, var(--accent-2) 42%, var(--surface)), color-mix(in srgb, var(--accent-2) 12%, var(--surface)) 60%, var(--surface)); }
+    .vitrina__card::after { background: linear-gradient(120deg, color-mix(in srgb, var(--accent-3) 34%, var(--surface)), color-mix(in srgb, var(--accent-3) 10%, var(--surface)) 60%, var(--surface)); opacity: 0; }
+    .vitrina[data-estado="b"] .vitrina__card::after { opacity: 1; }
+    .vitrina[data-estado="b"] .vitrina__card::before { opacity: 0; }
+    .vitrina__modelo { position: absolute; left: 50%; bottom: 0; width: auto; height: calc(100% + 3.4vw); transform: translateX(-50%); }
+    .vitrina__titulo { font-size: clamp(2.4rem, 6vw, 7.2rem); white-space: nowrap; }
+    .vitrina__pista { top: 18%; bottom: auto; left: 78%; transform: none; }
+    .vitrina__info { position: absolute; left: 3%; bottom: 7%; width: min(360px, 27%); }
+    .vi { padding: 0; border: 0; background: none; }
+    .vitrina__comprar { position: absolute; right: 19%; top: 24%; margin: 0; width: 128px; height: 128px; }
+    .vitrina__thumbs { position: absolute; right: 2%; bottom: 6%; z-index: 4; }
+    .vth { flex-direction: column; }
+    .vchip__box { font-size: .8rem; max-width: 260px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .vt, .vi, .vth, .vchips, .vitrina__card::before, .vitrina__card::after { transition: none; }
+}

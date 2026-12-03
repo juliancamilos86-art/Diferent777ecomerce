@@ -276,3 +276,7 @@
 .home-catalogo__kicker { color: var(--muted); font: 600 .74rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; }
 .home-catalogo__link { color: var(--text); text-decoration: none; font-weight: 600; font-size: .9rem; }
 .home-catalogo__link:hover { color: var(--accent); }
+
+/* ---- Titulo centrado en las escenas de looks (v20) ---- */
+.scene[data-look] .scene__title { text-align: center; }
+.scrolly.is-live .scene[data-look] .scene__title { left: 0; right: 0; max-width: none; padding: 0 8vw; }
