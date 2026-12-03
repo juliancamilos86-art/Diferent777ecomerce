@@ -136,6 +136,10 @@ class ProductColor(models.Model):
     )
     image = CloudinaryField("Imagen", folder="diferent777/productos")
     is_default = models.BooleanField("Color por defecto", default=False)
+    imagen_maniqui = CloudinaryField(
+        "Foto sin fondo para el maniqu\u00ed (PNG, opcional)", folder="diferent777/maniqui", blank=True, null=True,
+        help_text="Si la subes, la prenda se ve puesta sobre el maniqu\u00ed. Sin ella se muestra la foto normal.",
+    )
     order = models.PositiveIntegerField("Orden", default=0)
 
     class Meta:
@@ -313,8 +317,8 @@ class Look(models.Model):
     )
     title = models.CharField("T\u00edtulo", max_length=120, blank=True, help_text="Opcional. Ej: Look urbano negro.")
     image = CloudinaryField(
-        "Foto del modelo", folder="diferent777/looks",
-        help_text="Foto vertical del modelo con las prendas puestas (ideal 1200 x 1500 px).",
+        "Foto del modelo", folder="diferent777/looks", blank=True, null=True,
+        help_text="Opcional. Si NO subes foto, el look se arma sobre el maniqu\u00ed con las prendas que elijas abajo.",
     )
     is_active = models.BooleanField("Activo", default=True)
     order = models.PositiveIntegerField(
@@ -347,6 +351,18 @@ class LookItem(models.Model):
         validators=[MinValueValidator(0), MaxValueValidator(100)],
     )
     order = models.PositiveIntegerField("Orden", default=0)
+
+    zona = models.CharField(
+        "Zona del maniqu\u00ed", max_length=10, default="auto",
+        choices=[
+            ("auto", "Autom\u00e1tica"),
+            ("gorra", "Gorra"),
+            ("arriba", "Arriba"),
+            ("abajo", "Abajo"),
+            ("zapatos", "Zapatos"),
+            ("ninguna", "No va en el maniqu\u00ed (accesorio)"),
+        ],
+    )
 
     class Meta:
         verbose_name = "Prenda del look"
