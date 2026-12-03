@@ -298,3 +298,60 @@ def attach_promotions(products):
             None,
         )
     return products
+
+
+class Look(models.Model):
+    """
+    Foto de un modelo vistiendo prendas de la tienda (gorra, pantalon, zapatos...).
+    En /catalogo/ reemplaza la foto central de su categoria y muestra un numero
+    sobre cada prenda; al hacer clic en el numero se ve la prenda.
+    """
+
+    category = models.ForeignKey(
+        Category, on_delete=models.CASCADE, related_name="looks",
+        verbose_name="Categor\u00eda (escena del cat\u00e1logo)",
+    )
+    title = models.CharField("T\u00edtulo", max_length=120, blank=True, help_text="Opcional. Ej: Look urbano negro.")
+    image = CloudinaryField(
+        "Foto del modelo", folder="diferent777/looks",
+        help_text="Foto vertical del modelo con las prendas puestas (ideal 1200 x 1500 px).",
+    )
+    is_active = models.BooleanField("Activo", default=True)
+    order = models.PositiveIntegerField(
+        "Orden", default=0,
+        help_text="Si una categor\u00eda tiene varios looks activos, se muestra el de menor orden.",
+    )
+    created_at = models.DateTimeField("Creado", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Look (modelo con prendas)"
+        verbose_name_plural = "Looks (modelos con prendas)"
+        ordering = ["order", "-created_at"]
+
+    def __str__(self):
+        return self.title or f"Look de {self.category}"
+
+
+class LookItem(models.Model):
+    """Una prenda que lleva puesta el modelo y la posicion de su numero sobre la foto (en %)."""
+
+    look = models.ForeignKey(Look, on_delete=models.CASCADE, related_name="items")
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="look_items", verbose_name="Prenda")
+    label = models.CharField("Etiqueta", max_length=40, blank=True, help_text="Ej: Gorra, Pantal\u00f3n, Zapatos.")
+    pos_x = models.DecimalField(
+        "Horizontal (%)", max_digits=5, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    pos_y = models.DecimalField(
+        "Vertical (%)", max_digits=5, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    order = models.PositiveIntegerField("Orden", default=0)
+
+    class Meta:
+        verbose_name = "Prenda del look"
+        verbose_name_plural = "Prendas del look"
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.label or self.product.name
