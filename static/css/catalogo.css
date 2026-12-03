@@ -214,3 +214,18 @@
 
 .scrolly.is-live .scene__hero--look { aspect-ratio: auto; width: auto; }
 .scrolly.is-live .scene__hero--look > img { width: auto; height: 100%; }
+
+/* ---- Look armado sobre el maniqui (v16) ---- */
+.scene__hero--maniqui {
+    aspect-ratio: 1 / 2; display: block; width: min(100%, 300px); margin: 0 auto;
+    background: radial-gradient(ellipse 70% 55% at 50% 45%, var(--surface-2), var(--surface) 78%);
+}
+.mq { position: absolute; inset: 0; z-index: 1; }
+.mq__svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9; }
+.scene__hero .mq__capa { position: absolute; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .55)); }
+.scene__hero .mq__capa.is-foto { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; filter: none; box-shadow: var(--shadow); }
+.scene__hero .mq--zapatos { left: 22%; top: 86%; width: 56%; height: 12%; z-index: 1; }
+.scene__hero .mq--abajo { left: 24%; top: 46%; width: 52%; height: 43%; z-index: 2; }
+.scene__hero .mq--arriba { left: 12%; top: 14%; width: 76%; height: 38%; z-index: 3; }
+.scene__hero .mq--gorra { left: 30%; top: 0; width: 40%; height: 13%; z-index: 4; }
+.scrolly.is-live .scene__hero--maniqui { aspect-ratio: 1 / 2; width: auto; margin: 0; }

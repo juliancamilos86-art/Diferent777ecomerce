@@ -1,0 +1,25 @@
+/* Diferent 777 - Armar looks sobre el maniqui (v16) */
+.mqa { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; max-width: 900px; }
+.mqa__escena { flex: 0 0 auto; padding: 12px; border-radius: 12px; background: radial-gradient(ellipse at 50% 45%, #2a2a36, #101018 78%); }
+.mqa__maniqui { position: relative; width: 220px; aspect-ratio: 1 / 2; --surface-2: #2a2a36; --line: rgba(255, 255, 255, .15); }
+.mqa__maniqui .mq__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mqa__capas { position: absolute; inset: 0; }
+.mqa__marco { position: absolute; cursor: pointer; }
+.mqa__marco img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
+.mqa__marco.is-foto img { background: #101018; border: 1px solid rgba(255, 255, 255, .12); border-radius: 8px; filter: none; }
+.mqa__marco:hover { outline: 2px dashed #ff2e4d; outline-offset: 2px; border-radius: 8px; }
+.mqa__n {
+    position: absolute; top: -8px; left: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff;
+    background: #ff2e4d; color: #fff; font: 700 10px/20px ui-monospace, Consolas, monospace; text-align: center;
+}
+.mqa__panel { flex: 1 1 320px; min-width: 280px; }
+.mqa__aviso { margin: 0 0 10px; font-size: 13px; }
+.mqa__tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.mqa__tab { border: 1px solid #c8c8d0; background: transparent; border-radius: 999px; padding: 5px 12px; cursor: pointer; font-weight: 600; }
+.mqa__tab.is-activa { border-color: #ff2e4d; color: #ff2e4d; }
+.mqa__galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: 420px; overflow: auto; padding: 2px; }
+.mqa__item { display: grid; gap: 4px; padding: 6px; border: 1px solid #d0d0d8; border-radius: 8px; background: transparent; cursor: pointer; text-align: left; font-size: 11px; line-height: 1.25; }
+.mqa__item img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 5px; background: #eee; }
+.mqa__item:hover { border-color: #888; }
+.mqa__item.is-sel { border-color: #ff2e4d; box-shadow: 0 0 0 1px #ff2e4d; }
+.mqa__vacio { grid-column: 1 / -1; font-size: 13px; opacity: .8; }
