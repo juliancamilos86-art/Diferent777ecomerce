@@ -4,7 +4,8 @@
 {% block title %}Catálogo - {{ site_name }}{% endblock %}
 {% block meta_description %}Explora las colecciones de {{ site_name }}: {% for c in categories %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% endblock %}
 
-{% block extra_css %}<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet">{% endblock %}
+{% block extra_css %}<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/catalogo.css' %}">{% endblock %}
 
 {% block content %}
 <h1 class="visually-hidden">Catálogo de {{ site_name }}</h1>
