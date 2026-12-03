@@ -125,17 +125,14 @@ def _armar_look(look):
     return {"puntos": puntos, "capas": capas, "maniqui": maniqui}
 
 
-def category_list(request):
+def _escenas_catalogo():
     """
-    Catalogo: una escena por LOOK (modelo con su ropa) con un numero sobre cada prenda y su "recibo".
-    "Ver coleccion" abre el outfit completo para comprarlo. Si todavia no hay looks activos,
-    se muestra una escena por categoria como antes.
+    Escenas del catalogo: una por LOOK (modelo con su ropa) con un numero sobre cada prenda y su "recibo".
+    Si todavia no hay looks activos, una por categoria como antes. Se usa en /catalogo/ y en la portada.
     """
     from decimal import Decimal
 
     from django.urls import reverse
-
-    from .maniqui import MANIQUI_SVG
 
     categorias = list(Category.objects.all())
     escenas = []
@@ -190,6 +187,14 @@ def category_list(request):
                     "desde": min((p.current_price for p in items), default=None),
                 }
             )
+    return categorias, escenas
+
+
+def category_list(request):
+    """Catalogo por escenas (looks). Ver _escenas_catalogo."""
+    from .maniqui import MANIQUI_SVG
+
+    categorias, escenas = _escenas_catalogo()
     return render(
         request, "catalog/category_list.html",
         {"categories": categorias, "escenas": escenas, "maniqui_svg": MANIQUI_SVG},

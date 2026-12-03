@@ -461,6 +461,26 @@ class ExtrasTests(TestCase):
         self.assertFalse(self.client.session.get("cart"))
         self.assertEqual(self.client.get("/catalogo/look/999999/").status_code, 404)
 
+    def test_inicio_muestra_catalogo_bajo_medios_de_pago(self):
+        from catalog.models import Look, LookItem
+
+        camiseta = make_product(name="Camiseta Portada", price="80000", colors=1)
+        look = Look.objects.create(title="Look Portada", image="demo/portada")
+        LookItem.objects.create(look=look, product=camiseta, order=1)
+        html = self.client.get("/").content.decode()
+        self.assertIn('class="stack-panel home-catalogo"', html)
+        self.assertLess(html.index("/capa 3"), html.index("home-catalogo"))
+        self.assertIn("data-scrolly", html)
+        self.assertIn("Look Portada", html)
+        self.assertIn(f'href="/catalogo/look/{look.pk}/"', html)
+        self.assertIn("js/scrolly.js", html)
+        self.assertIn("css/catalogo.css", html)
+        self.assertEqual(html.count("data-scrolly"), 1)
+
+    def test_inicio_sin_productos_no_muestra_catalogo(self):
+        html = self.client.get("/").content.decode()
+        self.assertNotIn("home-catalogo", html)
+
     def test_desktop_header_is_original(self):
         call_command("seed_tienda")
         h = self.client.get("/").content.decode()

@@ -266,3 +266,13 @@
 
 /* ---- Catalogo por looks (v18): titulos largos en una linea sin tapar las prendas ---- */
 .scrolly.is-live .scene[data-look] .scene__title { font-size: clamp(2.6rem, 6vw, 6.2rem); max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- Catalogo de looks en la portada (v19), debajo de los medios de pago ---- */
+.home-catalogo { position: relative; }
+.home-catalogo__head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px;
+    max-width: var(--max-width); margin: 0 auto; padding: 36px 16px 12px;
+}
+.home-catalogo__kicker { color: var(--muted); font: 600 .74rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; }
+.home-catalogo__link { color: var(--text); text-decoration: none; font-weight: 600; font-size: .9rem; }
+.home-catalogo__link:hover { color: var(--accent); }
