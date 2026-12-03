@@ -275,6 +275,55 @@ class ExtrasTests(TestCase):
         self.assertIn("c_limit", url)
         self.assertEqual(cdn(None), "")
 
+    def test_look_hotspots_and_ticket(self):
+        from catalog.models import Look, LookItem
+
+        gorra = make_product(name="Gorra 777", price="40000", colors=1)
+        pantalon = make_product(name="Pantalon Cargo", price="90000", colors=1)
+        zapatos = make_product(name="Zapatos Run", price="150000", colors=1)
+        oculto = make_product(name="Prenda Oculta", price="10000", colors=1)
+        oculto.is_active = False
+        oculto.save()
+        look = Look.objects.create(category=gorra.category, title="Look urbano", image="demo/look1")
+        LookItem.objects.create(look=look, product=gorra, label="Gorra", pos_x=Decimal("50"), pos_y=Decimal("8.5"), order=1)
+        LookItem.objects.create(look=look, product=pantalon, label="Pantalon", pos_x=Decimal("48.25"), pos_y=Decimal("62"), order=2)
+        LookItem.objects.create(look=look, product=zapatos, label="Zapatos", order=3)
+        LookItem.objects.create(look=look, product=oculto, label="X", pos_x=Decimal("1"), pos_y=Decimal("1"), order=4)
+        html = self.client.get("/catalogo/").content.decode()
+        self.assertEqual(html.count("data-look-dot="), 2)
+        self.assertIn("left: 48.25%; top: 62.00%;", html)
+        self.assertIn("demo/look1", html)
+        self.assertIn("Look urbano", html)
+        self.assertIn("$280.000", html)
+        self.assertIn('data-look-n="03"', html)
+        self.assertNotIn("Prenda Oculta", html)
+        self.assertIn("js/look.js", html)
+        bloque = html[html.index('<section class="scrolly"'):html.index('<section class="scrolly-end"')]
+        for tag in ("div", "section", "article", "button"):
+            self.assertEqual(bloque.count("<" + tag + " ") + bloque.count("<" + tag + ">"), bloque.count("</" + tag + ">"), tag)
+
+    def test_look_inactive_uses_normal_scene(self):
+        from catalog.models import Look
+
+        p = make_product(name="Camiseta Normal", price="50000", colors=1)
+        Look.objects.create(category=p.category, image="demo/look2", is_active=False)
+        html = self.client.get("/catalogo/").content.decode()
+        self.assertNotIn("demo/look2", html)
+        self.assertNotIn("data-look-dot=", html)
+
+    def test_look_admin_pages(self):
+        from catalog.models import Look
+
+        jefe = User.objects.create_superuser("jefe777", "jefe@x.co", "clave-segura-777")
+        self.client.force_login(jefe)
+        self.assertEqual(self.client.get("/admin/catalog/look/add/").status_code, 200)
+        p = make_product(name="Gorra Admin", price="30000", colors=1)
+        look = Look.objects.create(category=p.category, image="demo/look3")
+        r = self.client.get(f"/admin/catalog/look/{look.pk}/change/")
+        self.assertContains(r, "data-lookpick")
+        self.assertContains(r, "js/admin-look.js")
+        self.assertEqual(self.client.get("/admin/catalog/look/").status_code, 200)
+
     def test_desktop_header_is_original(self):
         call_command("seed_tienda")
         h = self.client.get("/").content.decode()
