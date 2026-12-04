@@ -26,6 +26,7 @@
         </form>
 
         <div class="nav-actions">
+            <button type="button" class="d777-modo" data-tema-toggle role="switch" aria-checked="true" aria-label="Modo oscuro activado. Cambiar a modo claro" title="Cambiar a modo claro"><canvas aria-hidden="true"></canvas></button>
             {% if user.is_authenticated %}
                 <span class="text-muted small d-none d-xl-inline">Hola, {{ user.username }}</span>
                 <form action="{% url 'accounts:logout' %}" method="post" class="m-0 d-none d-sm-block">
