@@ -1,0 +1,133 @@
+/* Diferent 777 - v27.
+   1) Boton de tema pixel-art (como el ultimo video).
+   2) Tarjetas "Ideas para armar tu outfit" como carpetas: la pestana baja al pasar el mouse y sube un objeto brillante.
+   3) Franjas "Compras al por mayor" y "Renueva tu closet" con mas vida.
+   Se carga despues de main.css, tema.css, v25.css y pie.css. Para quitarlo todo: borra su <link> de templates/base.html.
+   El modo oscuro de siempre no cambia de colores; lo del modo claro va al final y empieza con html[data-theme="light"]. */
+
+/* ------------------------------------------------------------------ */
+/* 1. BOTON DE TEMA (el dibujo lo hace tema-pixel.js)                   */
+/* ------------------------------------------------------------------ */
+html .d777-modo { width: 96px; height: 48px; cursor: pointer; }
+html .d777-modo:active { cursor: grabbing; }
+html .d777-modo canvas { filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .38)); }
+@media (max-width: 575px) { html .d777-modo { width: 76px; height: 38px; } }
+
+/* ------------------------------------------------------------------ */
+/* 2. TARJETAS CARPETA                                                  */
+/* ------------------------------------------------------------------ */
+.guia {
+    position: relative; overflow: hidden; isolation: isolate; height: 100%; min-height: 300px; padding-top: 150px; border-color: rgba(255, 255, 255, .14);
+    transition: transform .3s var(--ease), border-color .3s, box-shadow .3s;
+    background-image:
+        linear-gradient(112deg, transparent 34%, rgba(255, 255, 255, .36) 43%, rgba(255, 255, 255, .06) 52%, transparent 60%),
+        linear-gradient(200deg, rgba(6, 214, 208, .4), transparent 40%),
+        linear-gradient(165deg, #ab8dff 0%, var(--accent-2) 42%, #3b1d96 100%);
+}
+.guia.has-img {
+    background-image: linear-gradient(180deg, rgba(7, 7, 11, 0) 0%, rgba(7, 7, 11, .28) 100%), var(--guia-img);
+}
+/* la cara de la carpeta, con la muesca de la pestana */
+.guia::before {
+    content: ""; position: absolute; left: 0; right: 0; top: min(33%, 104px); bottom: -70px; z-index: 2; pointer-events: none;
+    background: linear-gradient(180deg, #2c1672 0%, #1b0e49 46%, #0e0829 100%);
+    clip-path: polygon(0 0, calc(58% - 24px) 0, calc(58% - 15px) 1px, calc(58% - 7px) 5px, 58% 10px, calc(58% + 9px) 14px, calc(58% + 18px) 16px, 100% 16px, 100% 100%, 0 100%);
+    transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+.guia.has-img::before { background: linear-gradient(180deg, rgba(26, 14, 66, .9) 0%, rgba(9, 6, 22, .97) 100%); }
+.guia > * { position: relative; z-index: 3; }
+.guia:hover, .guia:focus-visible { box-shadow: 0 18px 40px rgba(60, 24, 150, .38); }
+.guia:focus-visible { outline: 2px solid var(--accent-3); outline-offset: 3px; }
+.guia:hover::before, .guia:focus-visible::before { transform: translateY(28px); }
+/* el objeto que sube desde atras (lo agrega v27.js) */
+.guia > .guia__objeto {
+    position: absolute; z-index: 1; right: 8%; top: 10px; width: 34%; max-width: 190px; pointer-events: none;
+    transform: translateY(130%) rotate(9deg); transform-origin: 50% 100%;
+    translate: calc(var(--px, 0) * 9px) calc(var(--py, 0) * 5px);
+    transition: transform .7s cubic-bezier(.2, .9, .25, 1.12) .04s, translate .25s linear;
+}
+.guia__objeto svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 14px rgba(8, 4, 30, .55)); }
+.guia:hover > .guia__objeto, .guia:focus-visible > .guia__objeto { transform: translateY(0) rotate(-5deg); }
+.guia:hover .guia__objeto svg, .guia:focus-visible .guia__objeto svg { animation: v27-flota 3.4s ease-in-out .7s infinite; }
+@keyframes v27-flota { 50% { transform: translateY(-5px) rotate(2deg); } }
+/* en pantallas tactiles no hay "pasar el mouse": la carpeta queda entreabierta con el objeto a la vista */
+@media (hover: none) {
+    .guia::before { transform: translateY(20px); }
+    .guia > .guia__objeto { transform: rotate(-5deg); }
+}
+.v27-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ------------------------------------------------------------------ */
+/* 3. FRANJAS DE ABAJO                                                  */
+/* ------------------------------------------------------------------ */
+.bulk { position: relative; overflow: hidden; isolation: isolate; }
+.bulk::before {
+    content: ""; position: absolute; inset: -40% -10%; z-index: -1; pointer-events: none;
+    background: radial-gradient(40% 55% at 18% 40%, rgba(124, 58, 237, .3), transparent 70%), radial-gradient(38% 50% at 84% 62%, rgba(255, 46, 77, .22), transparent 70%);
+    animation: v27-deriva 16s ease-in-out infinite alternate;
+}
+.bulk::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(60% 90% at 50% 50%, #000, transparent 82%); mask-image: radial-gradient(60% 90% at 50% 50%, #000, transparent 82%);
+}
+@keyframes v27-deriva { to { transform: translate3d(4%, 3%, 0) scale(1.08); } }
+
+.bulk .btn, .cta-final .btn { position: relative; overflow: hidden; }
+.bulk .btn::after, .cta-final .btn::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent); transform: skewX(-18deg);
+}
+.bulk .btn:hover::after, .cta-final .btn:hover::before { left: 130%; transition: left .7s var(--ease); }
+.cta-final .btn::after { content: "\2192"; display: inline-block; margin-left: .5em; transition: transform .25s var(--ease); }
+.cta-final .btn:hover::after { transform: translateX(5px); }
+
+.cta-final { position: relative; overflow: hidden; isolation: isolate; background-size: 135% 100%; animation: v27-fluye 14s ease-in-out infinite alternate; }
+@keyframes v27-fluye { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.cta-final::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, .17) 50%, transparent 62%); background-size: 260% 100%;
+    animation: v27-barrido 8s ease-in-out infinite;
+}
+@keyframes v27-barrido { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+/* palabra gigante que se difumina y cambia, como en el video del fondo con titulo */
+.cta-final__marca { position: absolute; inset: 0; z-index: -1; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
+.cta-final__marca span {
+    grid-area: 1 / 1; font-family: var(--font-display); font-weight: 700; font-size: clamp(90px, 15vw, 230px); line-height: .9; letter-spacing: .02em;
+    text-transform: uppercase; white-space: nowrap; color: rgba(255, 255, 255, .11); opacity: 0; filter: blur(18px); transform: scale(1.06);
+    animation: v27-palabra 16s ease-in-out infinite;
+}
+.cta-final__marca span:nth-child(2) { animation-delay: 4s; }
+.cta-final__marca span:nth-child(3) { animation-delay: 8s; }
+.cta-final__marca span:nth-child(4) { animation-delay: 12s; }
+@keyframes v27-palabra {
+    0% { opacity: 0; filter: blur(18px); transform: scale(1.06); }
+    6%, 21% { opacity: 1; filter: blur(0); transform: scale(1); }
+    27%, 100% { opacity: 0; filter: blur(18px); transform: scale(.95); }
+}
+
+/* aparecer al llegar a la pantalla (solo si v27.js pudo preparar todo) */
+html.d777-v27 .v27-rev { opacity: 0; transform: translateY(22px); transition: opacity .7s ease var(--d, 0s), transform .7s var(--ease) var(--d, 0s); }
+html.d777-v27 .v27-rev.is-vista { opacity: 1; transform: none; }
+html.d777-v27 .guia.v27-rev { transform: none; translate: 0 26px; transition: opacity .7s ease var(--d, 0s), translate .7s var(--ease) var(--d, 0s), transform .3s var(--ease), border-color .3s, box-shadow .3s; }
+html.d777-v27 .guia.v27-rev.is-vista { translate: 0 0; }
+
+/* sin animaciones si la persona pidio reducir el movimiento */
+@media (prefers-reduced-motion: reduce) {
+    .guia::before, .guia > .guia__objeto { transition: none; }
+    .guia:hover .guia__objeto svg, .guia:focus-visible .guia__objeto svg { animation: none; }
+    .bulk::before, .cta-final, .cta-final::after, .cta-final__marca span { animation: none; }
+    .cta-final__marca span:first-child { opacity: 1; filter: none; transform: none; }
+    html.d777-v27 .v27-rev { opacity: 1; transform: none; translate: 0 0; transition: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* MODO CLARO v27 (todo selector empieza con html[data-theme="light"])  */
+/* ------------------------------------------------------------------ */
+html[data-theme="light"] .d777-modo canvas { filter: drop-shadow(0 2px 4px rgba(24, 24, 48, .3)); }
+html[data-theme="light"] .guia { box-shadow: 0 14px 32px rgba(60, 30, 140, .2); }
+html[data-theme="light"] .guia:hover, html[data-theme="light"] .guia:focus-visible { box-shadow: 0 20px 44px rgba(60, 24, 150, .34); }
+html[data-theme="light"] .bulk::before { opacity: .6; }
+html[data-theme="light"] .bulk::after { background-image: linear-gradient(rgba(20, 20, 40, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(20, 20, 40, .05) 1px, transparent 1px); }
+html[data-theme="light"] .cta-final__marca span { color: rgba(255, 255, 255, .2); }
