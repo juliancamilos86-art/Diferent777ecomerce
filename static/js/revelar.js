@@ -1,14 +1,19 @@
-/* Diferent 777 - Banners con estela (v22).
+/* Diferent 777 - Banners con estela (v23, optimizada).
    Al mover el mouse sobre un banner se dibuja una estela que deja ver otra foto del mismo
    modelo (la "Imagen que se revela" del admin): borde de neon con el color de la tienda,
-   cola que se disuelve, trazo suave y chispas en la punta. Cada vez que aparece el banner
-   hace una pasada sola sobre el modelo (tambien en celular). Respeta "reducir animaciones". */
+   cola que se disuelve, trazo suave y chispas. Cada vez que aparece el banner hace una pasada
+   sola sobre el modelo (tambien en celular).
+   Rendimiento: el halo se difumina a baja resolucion (sin shadowBlur), un solo trazo por tramo,
+   la foto oculta se descarga solo cuando el banner esta cerca de la pantalla y en el tamano justo,
+   y no dibuja nada cuando no hay estela, la pestana esta oculta o el banner no se ve.
+   Respeta "reducir animaciones" y "ahorro de datos". */
 (function () {
     "use strict";
 
     var fuente = document.getElementById("banners-revelar");
     if (!fuente) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (navigator.connection && navigator.connection.saveData) return;
     var conMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     var datos;
@@ -16,7 +21,8 @@
     var raiz = getComputedStyle(document.documentElement);
     var acento = (raiz.getPropertyValue("--accent") || "").trim() || "#ff2e4d";
     var claro = (raiz.getPropertyValue("--accent-hover") || "").trim() || "#ff5470";
-    var VIDA = 1150, PASO = 4;
+    var VIDA = 1150, PASO = 6, MAX_PUNTOS = 420, ESCALA_HALO = 0.18;
+    var TRAMOS = [[0.75, 1, 1], [0.5, 0.75, 0.72], [0.25, 0.5, 0.42], [0, 0.25, 0.16]];
     var ultimoMouse = -1e9;
 
     function pintor(el) {
@@ -59,12 +65,35 @@
         return { x: desplazamiento(pp[0], W - w), y: desplazamiento(pp[1] || "50%", H - h), w: w, h: h };
     }
 
+    /* Pide a Cloudinary la foto oculta en el ancho justo para esta pantalla */
+    function urlJusta(url, ancho) {
+        var w = Math.min(2000, Math.max(640, Math.ceil(ancho * Math.min(window.devicePixelRatio || 1, 1.5) / 160) * 160));
+        return url.replace(/([,/])w_\d+/, "$1w_" + w);
+    }
+
     function montar(el, url) {
         var info = pintor(el);
-        var foto = new Image();
-        foto.decoding = "async";
-        foto.onload = function () { preparar(el, info.host, info, foto); };
-        foto.src = url;
+        var cargada = false;
+        function cargar() {
+            if (cargada) return;
+            cargada = true;
+            var foto = new Image();
+            foto.decoding = "async";
+            foto.onload = function () {
+                var listo = foto.decode ? foto.decode() : Promise.resolve();
+                listo.catch(function () {}).then(function () { preparar(el, info.host, info, foto); });
+            };
+            foto.src = urlJusta(url, el.offsetWidth || window.innerWidth);
+        }
+        if ("IntersectionObserver" in window) {
+            var io = new IntersectionObserver(function (ent) {
+                if (ent.some(function (x) { return x.isIntersecting; })) { io.disconnect(); cargar(); }
+            }, { rootMargin: "300px" });
+            io.observe(el);
+        } else {
+            cargar();
+        }
+        if (conMouse) el.addEventListener("pointerenter", cargar, { once: true });
     }
 
     function preparar(el, host, info, foto) {
@@ -75,6 +104,7 @@
         var st = lienzo.style;
         st.position = "absolute";
         st.pointerEvents = "none";
+        st.contain = "strict";
         var cs = info.estilo;
         var z = parseInt(cs.zIndex, 10);
         st.zIndex = isNaN(z) ? "0" : String(z);
@@ -87,8 +117,10 @@
         var ctx = lienzo.getContext("2d");
         var capa = document.createElement("canvas");
         var cctx = capa.getContext("2d");
+        var halo = document.createElement("canvas");
+        var hctx = halo.getContext("2d");
         var puntos = [], chispas = [], cuadro = null, W = 0, H = 0, R = 60, caja = null;
-        var suave = null, demoActiva = false;
+        var suave = null, demoActiva = false, visible = true, rect = null, pendientes = [];
 
         function medir() {
             if (info.img) {
@@ -97,33 +129,37 @@
             }
             W = lienzo.offsetWidth; H = lienzo.offsetHeight;
             if (!W || !H) return false;
-            var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
             lienzo.width = capa.width = Math.round(W * dpr);
             lienzo.height = capa.height = Math.round(H * dpr);
+            halo.width = Math.max(1, Math.round(W * ESCALA_HALO));
+            halo.height = Math.max(1, Math.round(H * ESCALA_HALO));
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            hctx.setTransform(ESCALA_HALO, 0, 0, ESCALA_HALO, 0, 0);
+            ctx.imageSmoothingQuality = "high";
             R = Math.max(34, Math.min(105, Math.min(W, H) * 0.095));
             var estilo = info.img ? getComputedStyle(info.img) : info.estilo;
             caja = info.img
                 ? encaje(W, H, foto.naturalWidth, foto.naturalHeight, estilo.objectFit || "fill", estilo.objectPosition)
                 : encaje(W, H, foto.naturalWidth, foto.naturalHeight, estilo.backgroundSize, estilo.backgroundPosition);
+            rect = null;
             return true;
         }
 
         function vidaDe(p, ahora) { return 1 - (ahora - p.t) / VIDA; }
         function radio(v) { return R * (0.3 + 0.7 * Math.pow(v, 0.55)); }
 
-        /* Silueta de la estela para un tramo de edades (para que el borde tambien se apague) */
-        function silueta(c, ahora, extra, desde, hasta) {
+        function silueta(c, lista, extra) {
             c.beginPath();
-            for (var i = 0; i < puntos.length; i++) {
-                var v = vidaDe(puntos[i], ahora);
-                if (v <= desde || v > hasta) continue;
-                var r = radio(v) + extra;
-                c.moveTo(puntos[i].x + r, puntos[i].y);
-                c.arc(puntos[i].x, puntos[i].y, r, 0, Math.PI * 2);
+            for (var i = 0; i < lista.length; i++) {
+                var r = lista[i].r + extra;
+                c.moveTo(lista[i].x + r, lista[i].y);
+                c.arc(lista[i].x, lista[i].y, r, 0, 6.2832);
             }
         }
+
+        function pedirCuadro() { if (!cuadro && visible) cuadro = window.requestAnimationFrame(dibujar); }
 
         function agregar(x, y, ahora, chispear) {
             if (!suave) suave = { x: x, y: y };
@@ -134,79 +170,99 @@
                 var dx = suave.x - ult.x, dy = suave.y - ult.y, dist = Math.hypot(dx, dy);
                 if (dist < PASO) return;
                 for (var k = PASO; k < dist; k += PASO) puntos.push({ x: ult.x + dx * k / dist, y: ult.y + dy * k / dist, t: ahora });
-                if (chispear && Math.random() < Math.min(0.9, dist / 30)) {
+                if (chispear && chispas.length < 60 && Math.random() < Math.min(0.85, dist / 34)) {
                     var a = Math.atan2(dy, dx) + Math.PI + (Math.random() - 0.5) * 1.6;
                     var vel = 0.6 + Math.random() * 1.6;
-                    chispas.push({ x: suave.x, y: suave.y, vx: Math.cos(a) * vel, vy: Math.sin(a) * vel - 0.3, t: ahora, vida: 500 + Math.random() * 500, r: 0.8 + Math.random() * 1.8 });
+                    chispas.push({ x: suave.x, y: suave.y, vx: Math.cos(a) * vel, vy: Math.sin(a) * vel - 0.3, t: ahora, vida: 500 + Math.random() * 500, r: 0.8 + Math.random() * 1.6 });
                 }
             }
             puntos.push({ x: suave.x, y: suave.y, t: ahora });
-            if (puntos.length > 900) puntos.splice(0, puntos.length - 900);
-            if (chispas.length > 80) chispas.splice(0, chispas.length - 80);
-            if (!cuadro) cuadro = window.requestAnimationFrame(dibujar);
+            if (puntos.length > MAX_PUNTOS) puntos.splice(0, puntos.length - MAX_PUNTOS);
         }
 
         function dibujar() {
             cuadro = null;
             var ahora = performance.now();
-            puntos = puntos.filter(function (p) { return ahora - p.t < VIDA; });
-            chispas = chispas.filter(function (c) { return ahora - c.t < c.vida; });
+            /* eventos del mouse acumulados desde el ultimo cuadro (uno solo por cuadro) */
+            if (pendientes.length) {
+                for (var e = 0; e < pendientes.length; e++) agregar(pendientes[e][0], pendientes[e][1], ahora, true);
+                pendientes.length = 0;
+            }
+            var inicio = 0;
+            while (inicio < puntos.length && ahora - puntos[inicio].t >= VIDA) inicio++;
+            if (inicio) puntos.splice(0, inicio);
+            if (chispas.length) chispas = chispas.filter(function (c) { return ahora - c.t < c.vida; });
             ctx.clearRect(0, 0, W, H);
-            if ((!puntos.length && !chispas.length) || !caja) { suave = puntos.length ? suave : null; return; }
+            if ((!puntos.length && !chispas.length) || !caja) { if (!puntos.length) suave = null; return; }
 
-            /* 1) otra foto con la forma de la estela; la cola se disuelve */
-            cctx.globalCompositeOperation = "source-over";
-            cctx.clearRect(0, 0, W, H);
-            cctx.fillStyle = "#000";
+            /* puntos por tramo de edad, con su radio (se calculan una sola vez por cuadro) */
+            var grupos = [[], [], [], []], todos = [];
             for (var i = 0; i < puntos.length; i++) {
                 var v = vidaDe(puntos[i], ahora);
-                cctx.globalAlpha = Math.min(1, Math.pow(v, 0.8) * 1.15);
-                cctx.beginPath();
-                cctx.arc(puntos[i].x, puntos[i].y, radio(v), 0, Math.PI * 2);
-                cctx.fill();
+                var q = { x: puntos[i].x, y: puntos[i].y, r: radio(v), a: Math.min(1, Math.pow(v, 0.8) * 1.15) };
+                todos.push(q);
+                grupos[v > 0.75 ? 0 : v > 0.5 ? 1 : v > 0.25 ? 2 : 3].push(q);
             }
-            cctx.globalAlpha = 1;
-            cctx.globalCompositeOperation = "source-in";
-            cctx.drawImage(foto, caja.x, caja.y, caja.w, caja.h);
 
-            /* 2) borde de neon por tramos: halo, linea de color y filo claro */
-            var tramos = [[0.75, 1, 1], [0.5, 0.75, 0.75], [0.25, 0.5, 0.45], [0, 0.25, 0.18]];
-            for (var t = 0; t < tramos.length; t++) {
-                var a = tramos[t][2];
-                ctx.save();
-                ctx.globalAlpha = 0.32 * a; ctx.shadowColor = acento; ctx.shadowBlur = 34; ctx.fillStyle = acento;
-                silueta(ctx, ahora, 9, tramos[t][0], tramos[t][1]); ctx.fill();
-                ctx.restore();
-                ctx.save();
-                ctx.globalAlpha = 0.95 * a; ctx.shadowColor = acento; ctx.shadowBlur = 14; ctx.fillStyle = acento;
-                silueta(ctx, ahora, 3.2, tramos[t][0], tramos[t][1]); ctx.fill();
-                ctx.restore();
-                ctx.save();
-                ctx.globalAlpha = 0.9 * a; ctx.fillStyle = claro;
-                silueta(ctx, ahora, 1.3, tramos[t][0], tramos[t][1]); ctx.fill();
-                ctx.restore();
-            }
-            /* 3) la foto revelada encima del borde */
-            ctx.drawImage(capa, 0, 0, W, H);
+            if (todos.length) {
+                /* 1) halo: silueta a baja resolucion que al ampliarse queda difuminada (sin shadowBlur) */
+                hctx.clearRect(0, 0, W, H);
+                hctx.fillStyle = acento;
+                for (var g = 0; g < 4; g++) {
+                    if (!grupos[g].length) continue;
+                    hctx.globalAlpha = TRAMOS[g][2];
+                    silueta(hctx, grupos[g], 14); hctx.fill();
+                }
+                hctx.globalAlpha = 1;
+                ctx.globalAlpha = 0.5;
+                ctx.drawImage(halo, 0, 0, W, H);
+                ctx.globalAlpha = 1;
 
-            /* 4) chispas */
-            ctx.save();
-            ctx.globalCompositeOperation = "lighter";
-            ctx.shadowColor = acento; ctx.shadowBlur = 8;
-            for (var c = 0; c < chispas.length; c++) {
-                var ch = chispas[c], f = 1 - (ahora - ch.t) / ch.vida;
-                ch.x += ch.vx; ch.y += ch.vy; ch.vy -= 0.01;
-                ctx.globalAlpha = Math.max(0, f);
-                ctx.fillStyle = f > 0.6 ? claro : acento;
-                ctx.beginPath(); ctx.arc(ch.x, ch.y, ch.r * (0.5 + f), 0, Math.PI * 2); ctx.fill();
+                /* 2) linea de color y filo claro, por tramos para que el borde se apague con la cola */
+                for (var t = 0; t < 4; t++) {
+                    if (!grupos[t].length) continue;
+                    ctx.globalAlpha = 0.95 * TRAMOS[t][2];
+                    ctx.fillStyle = acento; silueta(ctx, grupos[t], 3.2); ctx.fill();
+                    ctx.globalAlpha = 0.9 * TRAMOS[t][2];
+                    ctx.fillStyle = claro; silueta(ctx, grupos[t], 1.3); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+
+                /* 3) la otra foto con la forma de la estela (la cola se disuelve) */
+                cctx.globalCompositeOperation = "source-over";
+                cctx.clearRect(0, 0, W, H);
+                cctx.fillStyle = "#000";
+                for (var u = 0; u < 4; u++) {
+                    if (!grupos[u].length) continue;
+                    cctx.globalAlpha = Math.min(1, TRAMOS[u][2] * 1.1);
+                    silueta(cctx, grupos[u], 0); cctx.fill();
+                }
+                cctx.globalAlpha = 1;
+                cctx.globalCompositeOperation = "source-in";
+                cctx.drawImage(foto, caja.x, caja.y, caja.w, caja.h);
+                ctx.drawImage(capa, 0, 0, W, H);
             }
-            ctx.restore();
-            cuadro = window.requestAnimationFrame(dibujar);
+
+            /* 4) chispas (sin sombras: un punto suave y uno brillante) */
+            if (chispas.length) {
+                ctx.globalCompositeOperation = "lighter";
+                for (var c = 0; c < chispas.length; c++) {
+                    var ch = chispas[c], f = 1 - (ahora - ch.t) / ch.vida;
+                    ch.x += ch.vx; ch.y += ch.vy; ch.vy -= 0.01;
+                    if (f <= 0) continue;
+                    ctx.globalAlpha = f * 0.35; ctx.fillStyle = acento;
+                    ctx.beginPath(); ctx.arc(ch.x, ch.y, ch.r * 3, 0, 6.2832); ctx.fill();
+                    ctx.globalAlpha = f; ctx.fillStyle = f > 0.6 ? claro : acento;
+                    ctx.beginPath(); ctx.arc(ch.x, ch.y, ch.r * (0.5 + f), 0, 6.2832); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                ctx.globalCompositeOperation = "source-over";
+            }
+            pedirCuadro();
         }
 
-        /* Pasada automatica en forma de S sobre la zona del modelo */
         function demo() {
-            if (demoActiva || !lienzo.offsetWidth) return;
+            if (demoActiva || !visible || !lienzo.offsetWidth || document.hidden) return;
             if (!W && !medir()) return;
             if (performance.now() - ultimoMouse < 2500) return;
             demoActiva = true;
@@ -217,8 +273,9 @@
                 var ahora = performance.now();
                 var k = Math.min(1, (ahora - inicio) / dur);
                 var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-                agregar(cx + Math.sin(e * Math.PI * 2.2) * amp, H * (0.1 + 0.8 * e), ahora, true);
-                if (k < 1) window.requestAnimationFrame(paso); else demoActiva = false;
+                pendientes.push([cx + Math.sin(e * Math.PI * 2.2) * amp, H * (0.1 + 0.8 * e)]);
+                pedirCuadro();
+                if (k < 1 && visible) window.requestAnimationFrame(paso); else demoActiva = false;
             })();
         }
 
@@ -227,15 +284,26 @@
                 if (ev.pointerType !== "mouse") return;
                 ultimoMouse = performance.now();
                 if (!W && !medir()) return;
-                var b = lienzo.getBoundingClientRect();
-                agregar(ev.clientX - b.left, ev.clientY - b.top, ultimoMouse, true);
-            });
+                if (!rect) rect = lienzo.getBoundingClientRect();
+                var lista = ev.getCoalescedEvents ? ev.getCoalescedEvents() : null;
+                if (!lista || !lista.length) lista = [ev];
+                for (var i = 0; i < lista.length; i++) pendientes.push([lista[i].clientX - rect.left, lista[i].clientY - rect.top]);
+                pedirCuadro();
+            }, { passive: true });
             el.addEventListener("pointerleave", function () { suave = null; });
         }
-        window.addEventListener("resize", function () { W = 0; medir(); });
+        window.addEventListener("scroll", function () { rect = null; }, { passive: true });
+        var esperaResize = null;
+        window.addEventListener("resize", function () {
+            window.clearTimeout(esperaResize);
+            esperaResize = window.setTimeout(function () { W = 0; medir(); }, 150);
+        });
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden) { puntos.length = 0; chispas.length = 0; pendientes.length = 0; }
+        });
         medir();
 
-        /* La pasada sale al aparecer el banner en pantalla y cada vez que el carrusel lo muestra */
+        /* Pasada al aparecer el banner y cada vez que el carrusel lo muestra; nada si no se ve */
         var item = el.closest(".carousel-item");
         var carrusel = el.closest(".carousel");
         function siVisible() {
@@ -244,24 +312,31 @@
         }
         if (carrusel) carrusel.addEventListener("slid.bs.carousel", siVisible);
         if ("IntersectionObserver" in window) {
-            var visto = false;
+            var primera = true;
             new IntersectionObserver(function (ent) {
-                ent.forEach(function (x) { if (x.isIntersecting && !visto) { visto = true; siVisible(); } });
-            }, { threshold: 0.5 }).observe(el);
+                ent.forEach(function (x) {
+                    visible = x.isIntersecting;
+                    if (!visible) { puntos.length = 0; chispas.length = 0; pendientes.length = 0; ctx.clearRect(0, 0, W, H); }
+                    else if (primera) { primera = false; siVisible(); }
+                });
+            }, { threshold: 0.35 }).observe(el);
         } else {
             siVisible();
         }
     }
 
     function escapar(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
-    var candidatos = Array.prototype.slice.call(document.querySelectorAll("[style], img"));
-    datos.forEach(function (d) {
-        if (!d.id) return;
-        var patron = new RegExp(escapar(d.id) + "(?=[.'\")?#\\s&]|$)");
-        candidatos.forEach(function (el) {
-            if (el.__d777Estela) return;
-            var texto = el.tagName === "IMG" ? (el.currentSrc || el.src || "") : (el.getAttribute("style") || "");
-            if (patron.test(texto)) { el.__d777Estela = true; montar(el, d.alt); }
+    function iniciar() {
+        var candidatos = Array.prototype.slice.call(document.querySelectorAll("[style], img"));
+        datos.forEach(function (d) {
+            if (!d.id) return;
+            var patron = new RegExp(escapar(d.id) + "(?=[.'\")?#\\s&]|$)");
+            candidatos.forEach(function (el) {
+                if (el.__d777Estela) return;
+                var texto = el.tagName === "IMG" ? (el.currentSrc || el.src || "") : (el.getAttribute("style") || "");
+                if (patron.test(texto)) { el.__d777Estela = true; montar(el, d.alt); }
+            });
         });
-    });
+    }
+    if ("requestIdleCallback" in window) window.requestIdleCallback(iniciar, { timeout: 1200 }); else window.setTimeout(iniciar, 200);
 })();
