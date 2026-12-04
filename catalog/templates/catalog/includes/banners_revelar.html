@@ -1,5 +1,6 @@
 {% load static %}{% if items %}
 <!-- Efecto de los banners: estela que revela otra foto (v21) -->
 {{ items|json_script:"banners-revelar" }}
+<script src="{% static 'js/estela.js' %}" defer></script>
 <script src="{% static 'js/revelar.js' %}" defer></script>
 {% endif %}
