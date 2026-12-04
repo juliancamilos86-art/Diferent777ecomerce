@@ -370,7 +370,7 @@
             if (host) host.insertBefore(btn, host.firstChild);
             else { btn.classList.add("d777-modo--flota"); document.body.appendChild(btn); }
         }
-        Interruptor(btn);
+        if (!(typeof window.d777TemaPixel === "function" && window.d777TemaPixel(btn))) Interruptor(btn);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 

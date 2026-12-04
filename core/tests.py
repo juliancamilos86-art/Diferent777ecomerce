@@ -626,6 +626,58 @@ class ExtrasTests(TestCase):
             for sel in grupo.split(","):
                 self.assertTrue(sel.strip().startswith('html[data-theme="light"]'), sel.strip())
 
+    def test_v27_boton_pixel_y_estilos_enlazados(self):
+        html = self.client.get("/").content.decode()
+        self.assertIn("css/v27.css", html)
+        self.assertIn("js/v27.js", html)
+        self.assertIn("js/tema-pixel.js", html)
+        self.assertLess(html.index("js/tema-pixel.js"), html.index("js/tema.js"))
+        self.assertIn("data-tema-toggle", html)
+        self.assertIn("d777-tema", html)
+        self.assertIn("data-tema-toggle", self.client.get("/catalogo/").content.decode())
+
+    def test_v27_tema_js_conserva_el_interruptor_anterior(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        carpeta = Path(settings.BASE_DIR) / "static" / "js"
+        tema = (carpeta / "tema.js").read_text(encoding="utf-8")
+        self.assertIn("function Interruptor(btn)", tema)
+        self.assertIn("d777TemaPixel", tema)
+        pixel = (carpeta / "tema-pixel.js").read_text(encoding="utf-8")
+        self.assertIn("window.d777TemaPixel", pixel)
+        self.assertIn("d777:tema", pixel)
+
+    def test_v27_tarjetas_y_franjas_del_inicio_siguen_con_su_contenido(self):
+        from core.models import TarjetaGuia
+
+        TarjetaGuia.objects.create(etiqueta="Camisetas", titulo="Basicos con caracter", enlace_texto="Ver camisetas", enlace_url="/catalogo/")
+        html = self.client.get("/").content.decode()
+        self.assertIn('class="guia d-flex"', html)
+        self.assertIn("Basicos con caracter", html)
+        self.assertIn("Ver camisetas", html)
+        self.assertIn('class="bulk"', html)
+        self.assertIn('class="cta-final"', html)
+        self.assertIn("Renueva tu", html)
+
+    def test_v27_css_modo_claro_solo_con_prefijo(self):
+        import re
+        from pathlib import Path
+
+        from django.conf import settings
+
+        css = (Path(settings.BASE_DIR) / "static" / "css" / "v27.css").read_text(encoding="utf-8")
+        self.assertIn(".guia::before", css)
+        self.assertIn("/* MODO CLARO v27", css)
+        bloque = css.split("/* MODO CLARO v27", 1)[1]
+        bloque = re.sub(r"/\*.*?\*/", "", bloque, flags=re.S)
+        selectores = re.findall(r"(?m)^([^\s}@][^{]*)\{", bloque)
+        self.assertGreaterEqual(len(selectores), 4)
+        for grupo in selectores:
+            for sel in grupo.split(","):
+                self.assertTrue(sel.strip().startswith('html[data-theme="light"]'), sel.strip())
+
     def test_v25_paneles_tienen_la_capa_de_efectos(self):
         html = self.client.get("/").content.decode()
         self.assertIn('class="promo__fx"', html)
