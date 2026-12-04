@@ -546,6 +546,22 @@ class ExtrasTests(TestCase):
         self.assertIn("js/revelar.js", html)
         self.assertIn("diferent777/banners/base1", html.split('id="banners-revelar"')[0])
 
+    def test_v28_estela_de_humo_carga_antes_que_revelar(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        from catalog.models import Banner
+
+        Banner.objects.create(title="Con efecto", image="diferent777/banners/base9", imagen_revelar="diferent777/banners/otro9")
+        html = self.client.get("/").content.decode()
+        self.assertIn("js/estela.js", html)
+        self.assertIn("js/revelar.js", html)
+        self.assertLess(html.index("js/estela.js"), html.index("js/revelar.js"))
+        carpeta = Path(settings.BASE_DIR) / "static" / "js"
+        self.assertIn("window.d777Estela", (carpeta / "revelar.js").read_text(encoding="utf-8"))
+        self.assertIn("window.d777Estela = true", (carpeta / "estela.js").read_text(encoding="utf-8"))
+
     def test_banner_sin_efecto_no_carga_nada(self):
         from catalog.models import Banner
 

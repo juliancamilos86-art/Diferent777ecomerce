@@ -12,6 +12,7 @@
 
     var fuente = document.getElementById("banners-revelar");
     if (!fuente) return;
+    if (window.d777Estela) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (navigator.connection && navigator.connection.saveData) return;
     var conMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
