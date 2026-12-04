@@ -559,6 +559,32 @@ class ExtrasTests(TestCase):
         self.client.force_login(jefe)
         self.assertContains(self.client.get("/admin/catalog/banner/add/"), 'name="imagen_revelar"')
 
+    def test_modo_claro_enlazado_en_todas_las_paginas(self):
+        html = self.client.get("/").content.decode()
+        self.assertIn("css/tema.css", html)
+        self.assertIn("js/tema.js", html)
+        self.assertIn("js/lupa.js", html)
+        self.assertIn("data-tema-toggle", html)
+        self.assertIn('data-bs-theme="dark"', html)  # el oscuro sigue siendo el modo de siempre
+        self.assertIn("d777-tema", html)
+        self.assertIn("data-tema-toggle", self.client.get("/catalogo/").content.decode())
+
+    def test_modo_claro_css_no_toca_el_oscuro(self):
+        import re
+        from pathlib import Path
+
+        from django.conf import settings
+
+        css = (Path(settings.BASE_DIR) / "static" / "css" / "tema.css").read_text(encoding="utf-8")
+        self.assertIn("/* MODO CLARO", css)
+        bloque = css.split("/* MODO CLARO", 1)[1]
+        bloque = re.sub(r"/\*.*?\*/", "", bloque, flags=re.S)
+        selectores = re.findall(r"(?m)^([^\s}@][^{]*)\{", bloque)
+        self.assertGreater(len(selectores), 20)
+        for grupo in selectores:
+            for sel in grupo.split(","):
+                self.assertTrue(sel.strip().startswith('html[data-theme="light"]'), sel.strip())
+
     def test_desktop_header_is_original(self):
         call_command("seed_tienda")
         h = self.client.get("/").content.decode()

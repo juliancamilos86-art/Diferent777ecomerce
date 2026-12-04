@@ -29,8 +29,8 @@
     function lookSlots(n) {
         var izq = Math.ceil(n / 2), der = n - izq, out = [];
         function columna(m, lado) {
-            var gap = m >= 3 ? 24 : 34, s = m >= 3 ? 0.6 : 0.8;
-            for (var k = 0; k < m; k++) out.push({ lado: lado, y: (k - (m - 1) / 2) * gap + 3, s: s, b: 0, r: lado * 1.5 });
+            var gap = m >= 3 ? 24 : 37, s = m >= 3 ? 0.52 : (m === 2 ? 0.8 : 0.85);
+            for (var k = 0; k < m; k++) out.push({ lado: lado, y: (k - (m - 1) / 2) * gap + (m > 1 ? 0 : 3), s: s, b: 0, r: lado * 1.5 });
         }
         columna(izq, -1);
         columna(der, 1);
@@ -45,12 +45,12 @@
             var hero = scene.querySelector("[data-hero]");
             var sat = scene.querySelector("[data-sat]");
             var ticket = scene.querySelector("[data-ticket]");
-            var cx = stageW * 0.42;
+            var cx = stageW * 0.39;
             return {
                 cx: cx,
                 hw: hero ? hero.offsetWidth : 0,
                 sw: sat ? sat.offsetWidth : 0,
-                libreIzq: cx - 12,
+                libreIzq: cx - 120,
                 libreDer: (ticket && ticket.offsetLeft ? ticket.offsetLeft : stageW) - cx - 12,
                 slots: lookSlots(scene.querySelectorAll("[data-sat]").length)
             };
