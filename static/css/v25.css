@@ -3,8 +3,7 @@
    1) Paneles de la portada (Nueva coleccion / Hechas para durar): luz que sigue
       al mouse, aurora que respira, anillo y numero con profundidad, entrada
       escalonada y brillo en el boton. Los colores son los mismos de siempre.
-   2) Pie de pagina con arte animado (fotos de tus banners que se funden,
-      humo de color, estrellas que titilan y la marca grande).
+   2) (El arte del pie paso a v26: static/css/pie.css y static/js/pie.js.)
    3) Boton de modo: sin aro despues de un clic (el aro por teclado se queda).
    4) Modo claro: banner a todo el ancho y logo visible.
    Se carga despues de main.css y tema.css. Para quitarlo: borra el <link> de
@@ -91,71 +90,6 @@ html.d777-v25 .promo-item:not(.is-activa) > .promo::before { animation-play-stat
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. ARTE DEL PIE DE PAGINA                                            */
-/* ------------------------------------------------------------------ */
-.d777-arte {
-    position: relative; overflow: hidden; isolation: isolate; background: #050508;
-    height: clamp(250px, 33vw, 560px); margin-top: -1px;
-    --p: .5;
-}
-.d777-arte__fotos {
-    position: absolute; inset: -7% 0; z-index: 0;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 44%, #000 100%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 44%, #000 100%);
-    transform: translate3d(0, calc((var(--p) - .5) * 64px), 0);
-}
-.d777-arte__foto {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 26%;
-    opacity: 0; transition: opacity 2.6s ease; will-change: transform, opacity;
-    filter: saturate(1.1) brightness(.8) contrast(1.05);
-    animation: d777-kb 30s ease-in-out infinite alternate;
-}
-.d777-arte__foto.is-on { opacity: 1; }
-.d777-arte__foto:nth-child(2) { animation-duration: 34s; animation-direction: alternate-reverse; }
-.d777-arte__foto:nth-child(3) { animation-duration: 38s; }
-@keyframes d777-kb { from { transform: scale(1.04) translate3d(0, 0, 0); } to { transform: scale(1.15) translate3d(-1.6%, -1.2%, 0); } }
-
-.d777-arte__humo { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen; }
-.d777-arte__humo::before, .d777-arte__humo::after { content: ""; position: absolute; border-radius: 50%; will-change: transform; }
-.d777-arte__humo::before {
-    width: 72%; height: 100%; left: -12%; bottom: -42%;
-    background: radial-gradient(closest-side, rgba(139, 92, 246, .30), transparent);
-    animation: d777-humo-a 24s ease-in-out infinite alternate;
-}
-.d777-arte__humo::after {
-    width: 64%; height: 96%; right: -10%; bottom: -46%;
-    background: radial-gradient(closest-side, rgba(255, 46, 99, .24), rgba(6, 214, 208, .06) 70%, transparent);
-    animation: d777-humo-b 28s ease-in-out infinite alternate;
-}
-@keyframes d777-humo-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(16%, -8%, 0) scale(1.2); } }
-@keyframes d777-humo-b { from { transform: translate3d(0, 0, 0) scale(1.1); } to { transform: translate3d(-18%, -6%, 0) scale(.92); } }
-
-.d777-arte__estrellas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
-
-/* Entra desde el negro del pie y se oscurece abajo para que se lea la marca */
-.d777-arte::before {
-    content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-    background: linear-gradient(180deg, #050508 0%, rgba(5, 5, 8, .86) 9%, rgba(5, 5, 8, 0) 46%);
-}
-.d777-arte::after {
-    content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-    background: linear-gradient(0deg, rgba(5, 5, 8, .9) 0%, rgba(5, 5, 8, .35) 20%, rgba(5, 5, 8, 0) 48%);
-}
-.d777-arte__marca {
-    position: absolute; z-index: 4; left: 0; right: 0; bottom: -.15em; text-align: center;
-    font-family: var(--font-display, "Oswald", sans-serif); font-weight: 700; line-height: 1; letter-spacing: .05em;
-    font-size: clamp(3.4rem, 15.4vw, 15rem); text-transform: uppercase; white-space: nowrap;
-    color: transparent; -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: 1px rgba(255, 255, 255, .22);
-    background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, 0) 74%);
-    -webkit-background-clip: text; background-clip: text;
-    pointer-events: none; user-select: none;
-}
-@media (max-width: 768px) {
-    .d777-arte { height: clamp(220px, 56vw, 330px); }
-}
-
-/* ------------------------------------------------------------------ */
 /* 3. BOTON DE MODO: sin aro tras un clic                               */
 /* ------------------------------------------------------------------ */
 .d777-modo.d777-puntero, .d777-modo.d777-puntero:focus, .d777-modo.d777-puntero:focus-visible { outline: none; box-shadow: none; }
@@ -164,7 +98,7 @@ html.d777-v25 .promo-item:not(.is-activa) > .promo::before { animation-play-stat
 /* Sin animaciones si la persona pidio reducir el movimiento            */
 /* ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
-    .promo__aura, .promo-item > .promo::before, .d777-arte__foto, .d777-arte__humo::before, .d777-arte__humo::after { animation: none; }
+    .promo__aura, .promo-item > .promo::before { animation: none; }
     .promo .btn::before { transition: none; }
 }
 
@@ -175,5 +109,3 @@ html.d777-v25 .promo-item:not(.is-activa) > .promo::before { animation-play-stat
 html[data-theme="light"] .hero-slider { background-color: #05050a; }
 /* Logo con letras blancas: se invierte el brillo y se conservan los colores */
 html[data-theme="light"] .brand img { filter: invert(1) hue-rotate(180deg) saturate(1.15); }
-/* El arte del pie queda como una tarjeta oscura sobre el pie claro */
-html[data-theme="light"] .d777-arte { margin: 16px clamp(10px, 2vw, 28px) clamp(10px, 2vw, 28px); border-radius: 26px; box-shadow: 0 18px 44px rgba(24, 24, 48, .22); }

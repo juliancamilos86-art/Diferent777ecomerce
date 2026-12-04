@@ -1,7 +1,2 @@
-<!-- Arte animado del pie de pagina (v25) -->
-<div class="d777-arte" data-arte aria-hidden="true">
-    {% if fotos %}<div class="d777-arte__fotos">{% for f in fotos %}<img class="d777-arte__foto{% if forloop.first %} is-on{% endif %}" src="{{ f }}" alt="" loading="lazy" decoding="async">{% endfor %}</div>{% endif %}
-    <div class="d777-arte__humo"></div>
-    <canvas class="d777-arte__estrellas"></canvas>
-    <div class="d777-arte__marca">{{ nombre }}</div>
-</div>
+<!-- Escena nocturna del pie (v26): la dibuja static/js/pie.js -->
+<div class="pie-noche__arte" data-pie-arte{% if imagen %} data-imagen="{{ imagen }}" style="--arte-img: url('{{ imagen }}');"{% endif %} aria-hidden="true"></div>

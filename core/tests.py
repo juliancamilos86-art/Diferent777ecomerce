@@ -585,32 +585,46 @@ class ExtrasTests(TestCase):
             for sel in grupo.split(","):
                 self.assertTrue(sel.strip().startswith('html[data-theme="light"]'), sel.strip())
 
-    def test_v25_enlazado_y_pie_con_arte(self):
-        html = self.client.get("/").content.decode()
-        self.assertIn("css/v25.css", html)
-        self.assertIn("js/v25.js", html)
-        self.assertIn("css/tema.css", html)  # el modo claro de v24 sigue enlazado
-        self.assertIn('class="d777-arte"', html)
-        self.assertIn("d777-arte__marca", html)
-        self.assertIn("d777-arte", self.client.get("/catalogo/").content.decode())
-        self.assertLess(html.index("</footer>"), html.index('class="d777-arte"'))
+    def test_v26_pie_noche_en_todas_las_paginas(self):
+        from django.urls import reverse
 
-    def test_v25_pie_sin_banners_no_falla(self):
-        html = self.client.get("/").content.decode()
-        self.assertIn("d777-arte__humo", html)
-        self.assertNotIn("d777-arte__foto", html)
+        for url in ("/", "/catalogo/"):
+            html = self.client.get(url).content.decode()
+            self.assertIn('class="footer pie-noche"', html)
+            self.assertIn("data-pie-arte", html)
+            self.assertIn("css/pie.css", html)
+            self.assertIn("js/pie.js", html)
+            self.assertNotIn("d777-arte__marca", html)
+            self.assertLess(html.index("data-pie-arte"), html.index("</footer>"))
+            # todo lo que ya tenia el pie sigue ahi
+            self.assertIn(reverse("newsletter_subscribe"), html)
+            self.assertIn('name="website"', html)
+            self.assertIn("footer-payment-marquee", html)
+            self.assertIn("Superintendencia de Industria y Comercio", html)
+            self.assertIn("Todas las prendas", html)
+            self.assertIn("data-cookie-settings", html)
+            self.assertIn("data-luna", html)
 
-    def test_v25_pie_usa_fotos_de_banners_activos(self):
-        from catalog.models import Banner
-
-        Banner.objects.create(title="Uno", image="diferent777/banners/f1")
-        Banner.objects.create(title="Dos", image="diferent777/banners/f2")
-        Banner.objects.create(title="Apagado", image="diferent777/banners/f3", is_active=False)
+    def test_v26_pie_sin_imagen_propia_usa_la_escena(self):
         html = self.client.get("/").content.decode()
-        self.assertEqual(html.count('<img class="d777-arte__foto'), 2)
-        self.assertEqual(html.count("d777-arte__foto is-on"), 1)
-        self.assertIn("diferent777/banners/f1", html.split("d777-arte__fotos", 1)[1])
-        self.assertNotIn("diferent777/banners/f3", html.split("d777-arte__fotos", 1)[1])
+        self.assertIn('class="pie-noche__cielo"', html)
+        self.assertNotIn("data-imagen", html)
+
+    def test_v26_css_modo_claro_solo_con_prefijo(self):
+        import re
+        from pathlib import Path
+
+        from django.conf import settings
+
+        css = (Path(settings.BASE_DIR) / "static" / "css" / "pie.css").read_text(encoding="utf-8")
+        self.assertIn("/* MODO CLARO v26", css)
+        bloque = css.split("/* MODO CLARO v26", 1)[1]
+        bloque = re.sub(r"/\*.*?\*/", "", bloque, flags=re.S)
+        selectores = re.findall(r"(?m)^([^\s}@][^{]*)\{", bloque)
+        self.assertGreaterEqual(len(selectores), 2)
+        for grupo in selectores:
+            for sel in grupo.split(","):
+                self.assertTrue(sel.strip().startswith('html[data-theme="light"]'), sel.strip())
 
     def test_v25_paneles_tienen_la_capa_de_efectos(self):
         html = self.client.get("/").content.decode()
@@ -640,7 +654,7 @@ class ExtrasTests(TestCase):
         bloque = css.split("/* MODO CLARO v25", 1)[1]
         bloque = re.sub(r"/\*.*?\*/", "", bloque, flags=re.S)
         selectores = re.findall(r"(?m)^([^\s}@][^{]*)\{", bloque)
-        self.assertGreaterEqual(len(selectores), 3)
+        self.assertGreaterEqual(len(selectores), 2)
         for grupo in selectores:
             for sel in grupo.split(","):
                 self.assertTrue(sel.strip().startswith('html[data-theme="light"]'), sel.strip())
