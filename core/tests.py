@@ -533,6 +533,32 @@ class ExtrasTests(TestCase):
         self.assertContains(r, "Look A")
         self.assertEqual(self.client.get("/admin/catalog/vitrina/").status_code, 200)
 
+    def test_banner_estela_revelar(self):
+        from catalog.models import Banner
+
+        Banner.objects.create(title="Camisetas unicas", image="diferent777/banners/base1", imagen_revelar="diferent777/banners/otro1")
+        Banner.objects.create(title="Sin efecto", image="diferent777/banners/base2")
+        html = self.client.get("/").content.decode()
+        self.assertIn('id="banners-revelar"', html)
+        self.assertIn('"id": "diferent777/banners/base1"', html)
+        self.assertIn("diferent777/banners/otro1", html)
+        self.assertNotIn('"id": "diferent777/banners/base2"', html)
+        self.assertIn("js/revelar.js", html)
+        self.assertIn("diferent777/banners/base1", html.split('id="banners-revelar"')[0])
+
+    def test_banner_sin_efecto_no_carga_nada(self):
+        from catalog.models import Banner
+
+        Banner.objects.create(title="Normal", image="diferent777/banners/base3")
+        html = self.client.get("/").content.decode()
+        self.assertNotIn("banners-revelar", html)
+        self.assertNotIn("js/revelar.js", html)
+
+    def test_banner_admin_tiene_campo_revelar(self):
+        jefe = User.objects.create_superuser("jefe_bn", "bn@x.co", "clave-bn-777")
+        self.client.force_login(jefe)
+        self.assertContains(self.client.get("/admin/catalog/banner/add/"), 'name="imagen_revelar"')
+
     def test_desktop_header_is_original(self):
         call_command("seed_tienda")
         h = self.client.get("/").content.decode()
