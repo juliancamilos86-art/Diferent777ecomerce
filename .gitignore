@@ -31,3 +31,5 @@ ANALISIS_*.txt
 
 # Archivos de sesion local
 .env.local
+
+test_v*_tmp.sqlite3
