@@ -190,6 +190,11 @@ class Banner(models.Model):
     subtitle = models.CharField("Subtitulo", max_length=200, blank=True)
     etiqueta = models.CharField("Etiqueta (ej: MÁS VENDIDO, NUEVO)", max_length=30, blank=True, default="OFERTA")
     image = CloudinaryField("Imagen", folder="diferent777/banners")
+    imagen_revelar = CloudinaryField(
+        "Imagen que se revela con el mouse (opcional)", folder="diferent777/banners", blank=True, null=True,
+        help_text="El mismo banner con otro look: mismo modelo, misma pose, mismo encuadre y mismo tama\u00f1o. "
+        "Al pasar el mouse se dibuja una estela brillante que la deja ver.",
+    )
     link_url = models.CharField("Enlace al hacer click", max_length=200, blank=True)
     is_active = models.BooleanField("Activo", default=True)
     order = models.PositiveIntegerField("Orden", default=0)
