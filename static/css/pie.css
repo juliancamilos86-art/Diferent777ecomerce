@@ -1,0 +1,108 @@
+/* ==========================================================================
+   Diferent 777 - v26: pie de pagina nocturno
+   Columnas compactas arriba y una escena nocturna animada abajo (la dibuja
+   static/js/pie.js): cielo con estrellas, luna con la fase real de hoy, nubes,
+   un velo de estrellas que ondea y palomas que vuelan. El pie es oscuro
+   tambien en modo claro. Para volver al pie anterior: git (respaldo-antes-v26).
+   ========================================================================== */
+
+.pie-noche {
+    position: relative; isolation: isolate; overflow: hidden;
+    background: #030306; color: #f4f5f8;
+    padding: 3rem 0 0; margin-top: 4rem; border-top: 0;
+    --pn-muted: #9a9fb3; --pn-line: rgba(255, 255, 255, .08);
+    --pn-serif: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+}
+.pie-noche::before { z-index: 3; }
+.pie-noche__cielo { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.pie-noche__cont { position: relative; z-index: 2; }
+
+/* Medios de pago: una franja fina */
+.pie-noche__pagos { display: flex; align-items: center; gap: 1.6rem; padding-bottom: 1.4rem; margin-bottom: 2.4rem; border-bottom: 1px solid var(--pn-line); }
+.pie-noche__pagos-txt { flex: 0 0 auto; max-width: 250px; margin: 0; font-size: .66rem; font-weight: 600; line-height: 1.6; letter-spacing: .16em; text-transform: uppercase; color: var(--pn-muted); }
+.pie-noche__pagos .footer-payment-marquee {
+    flex: 1 1 auto; min-width: 0; padding: 6px 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.pie-noche .footer-payment-logo { height: 26px; }
+.pie-noche .footer-payment-group { gap: 34px; padding-right: 34px; }
+
+/* Columnas */
+.pie-noche__grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 2.2rem 3.2rem; align-items: start; }
+.pie-noche h6 { margin: .35rem 0 1.05rem; font-family: var(--font-body, "Inter", sans-serif); font-size: .68rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #ffffff; }
+.pie-noche__top { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.pie-noche__logo { display: inline-flex; align-items: center; color: #ffffff; text-decoration: none; font-family: var(--font-display, "Oswald", sans-serif); font-size: 1.85rem; font-weight: 600; line-height: 1; letter-spacing: .14em; text-transform: uppercase; }
+.pie-noche__logo:hover { color: #ffffff; }
+.pie-noche__logo img { display: block; max-height: 40px; width: auto; }
+.pie-noche__meta { font-size: .64rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--accent, #ff2e63); }
+.pie-noche__lema { max-width: 30ch; margin: 1rem 0 1.1rem; font-family: var(--pn-serif); font-style: italic; font-size: 1.24rem; line-height: 1.45; color: #ebe7df; }
+.pie-noche__datos { margin: 0 0 1rem; font-size: .8rem; color: var(--pn-muted); }
+.pie-noche__datos li { margin-bottom: .32rem; }
+.pie-noche__redes a { color: var(--pn-muted); font-size: 1rem; margin-right: 1rem; transition: color .2s; }
+.pie-noche__redes a:hover { color: #ffffff; }
+.pie-noche__col ul { margin: 0; }
+.pie-noche__col li { margin-bottom: .34rem; line-height: 1.3; }
+.pie-noche a.f-link { font-family: var(--pn-serif); font-size: 1.06rem; font-weight: 500; color: var(--pn-muted); text-decoration: none; transition: color .2s; }
+.pie-noche a.f-link:hover { color: #ffffff; }
+
+/* Boletin */
+.pie-noche__boletin-txt { margin: 0 0 .85rem; font-family: var(--pn-serif); font-size: 1.14rem; font-weight: 500; color: #f1eee8; }
+.pie-noche__form { position: relative; display: flex; align-items: center; max-width: 360px; }
+.pie-noche__correo {
+    width: 100%; height: 42px; padding: 0 54px 0 18px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .16); background: rgba(8, 8, 14, .72); color: #ffffff; font-size: .85rem;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.pie-noche__correo::placeholder { color: #7d8296; }
+.pie-noche__correo:focus { border-color: rgba(255, 255, 255, .42); box-shadow: 0 0 0 3px rgba(255, 46, 99, .2); }
+.pie-noche__enviar {
+    position: absolute; right: 6px; top: 50%; width: 32px; height: 32px; transform: translateY(-50%);
+    display: grid; place-items: center; border: 0; border-radius: 50%;
+    background: #efeae0; color: #0b0b12; font-size: .95rem; line-height: 1; cursor: pointer;
+    transition: background .25s, color .25s, transform .25s;
+}
+.pie-noche__enviar:hover, .pie-noche__enviar:focus-visible { background: var(--btn-grad, #ff2e63); color: #ffffff; transform: translateY(-50%) translateX(2px); }
+.pie-noche__luna { display: flex; align-items: center; gap: .55rem; margin: .95rem 0 .35rem; font-size: .74rem; color: var(--pn-muted); }
+.pie-noche__luna-ico { width: 14px; height: 14px; flex: 0 0 14px; }
+.pie-noche__copy { margin: 0; font-size: .72rem; color: #6f7487; }
+
+/* Enlaces legales */
+.pie-noche__legal { margin: 2.6rem 0 0; padding-top: 1.2rem; border-top: 1px solid var(--pn-line); font-size: .64rem; letter-spacing: .12em; }
+.pie-noche__legal a, .pie-noche__legal button { color: #7d8296; }
+.pie-noche__legal a:hover, .pie-noche__legal button:hover { color: #ffffff; }
+
+/* La escena: el canvas la pinta encima; este fondo solo se ve si no hay JavaScript */
+.pie-noche__arte {
+    height: clamp(300px, 38vw, 660px); margin-top: -.5rem; pointer-events: none;
+    background:
+        radial-gradient(60% 55% at 42% 70%, rgba(92, 64, 180, .18), transparent 70%),
+        linear-gradient(180deg, rgba(12, 14, 34, 0), rgba(12, 14, 34, .9) 45%, #0e0f1e);
+}
+.pie-noche__arte[data-imagen] {
+    background: linear-gradient(180deg, #030306, rgba(3, 3, 6, 0) 35%), var(--arte-img) center 30% / cover no-repeat;
+}
+
+@media (max-width: 991px) {
+    .pie-noche__grid { grid-template-columns: 1fr 1fr; }
+    .pie-noche__marca, .pie-noche__boletin { grid-column: 1 / -1; }
+    .pie-noche__pagos { flex-direction: column; align-items: stretch; text-align: center; gap: .6rem; }
+    .pie-noche__pagos-txt { max-width: none; }
+}
+@media (max-width: 575px) {
+    .pie-noche { padding-top: 2.4rem; }
+    .pie-noche__grid { gap: 1.8rem 1.4rem; }
+    .pie-noche__arte { height: clamp(260px, 80vw, 380px); }
+    .pie-noche__lema { font-size: 1.12rem; }
+    .pie-noche a.f-link { font-size: 1rem; }
+}
+
+/* ------------------------------------------------------------------ */
+/* MODO CLARO v26 (todo selector empieza con html[data-theme="light"])  */
+/* ------------------------------------------------------------------ */
+/* El pie se queda de noche tambien en modo claro */
+html[data-theme="light"] .pie-noche {
+    background: #030306; color: #f4f5f8;
+    --text: #f4f5f8; --muted: #a0a6ba; --line: rgba(255, 255, 255, .09); --surface: #0c0c14; --surface-2: #14141f;
+}
+html[data-theme="light"] .pie-noche .chip { border-color: rgba(255, 255, 255, .14); box-shadow: none; }

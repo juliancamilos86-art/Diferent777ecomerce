@@ -1,23 +1,31 @@
-"""Diferent 777 - Arte animado del pie de pagina (v25)."""
+"""Diferent 777 - Arte del pie de pagina (v26).
+
+La escena nocturna la dibuja static/js/pie.js. Si guardas tu propia pintura como
+static/img/arte-pie.jpg (o .webp / .png), el pie la usa en lugar de la escena.
+"""
+from functools import lru_cache
+
 from django import template
+from django.templatetags.static import static
 
 register = template.Library()
 
+NOMBRES = ("img/arte-pie.jpg", "img/arte-pie.jpeg", "img/arte-pie.webp", "img/arte-pie.png")
 
-@register.inclusion_tag("catalog/includes/footer_arte.html", takes_context=True)
-def footer_arte(context):
-    """Usa hasta 3 fotos de los banners activos; si no hay ninguna, el arte sale solo con humo y estrellas."""
-    fotos = []
+
+@lru_cache(maxsize=1)
+def _imagen_propia():
     try:
-        from catalog.models import Banner
+        from django.contrib.staticfiles import finders
 
-        for banner in Banner.objects.filter(is_active=True)[:3]:
-            try:
-                url = banner.image.build_url(width=1800, crop="limit", quality="auto", fetch_format="auto")
-            except Exception:
-                url = ""
-            if url:
-                fotos.append(url)
+        for nombre in NOMBRES:
+            if finders.find(nombre):
+                return static(nombre)
     except Exception:
-        fotos = []
-    return {"fotos": fotos, "nombre": context.get("site_name") or "Diferent 777"}
+        return ""
+    return ""
+
+
+@register.inclusion_tag("catalog/includes/footer_arte.html")
+def footer_arte():
+    return {"imagen": _imagen_propia()}
