@@ -188,6 +188,7 @@
         {% for b in promos %}
         <div class="promo-item">
             <div class="promo{% if b.imagen_url %} has-img{% endif %}"{% if b.imagen_url %} style="--promo-img: url('{{ b.imagen_url }}');"{% endif %}>
+                <span class="promo__fx" aria-hidden="true"><i class="promo__aura promo__aura--a"></i><i class="promo__aura promo__aura--b"></i><i class="promo__luz"></i></span>
                 <div>
                     <h3 class="mb-2">{{ b.titulo }}</h3>
                     {% if b.texto %}<p class="" style="max-width:420px;">{{ b.texto }}</p>{% endif %}
@@ -204,11 +205,11 @@
 <section class="band section" id="catalogo">
     <div class="container">
         <div class="mb-4">
-            <h2 class="section-title title-rgb">{{ config.nuevos_titulo|default:"Reci?n llegados" }}</h2>
-            <p class="text-muted mb-0">{{ config.nuevos_subtitulo|default:"Las ?ltimas prendas de nuestro cat?logo." }}</p>
+            <h2 class="section-title title-rgb">{{ config.nuevos_titulo|default:"Recién llegados" }}</h2>
+            <p class="text-muted mb-0">{{ config.nuevos_subtitulo|default:"Las últimas prendas de nuestro catálogo." }}</p>
         </div>
         {% if cats_catalogo|length > 1 %}
-        <div class="cat-tabs" role="tablist" aria-label="Filtrar por categor?a">
+        <div class="cat-tabs" role="tablist" aria-label="Filtrar por categoría">
             <button type="button" class="cat-tab is-active" data-cat-tab="todo">Todo</button>
             {% for c in cats_catalogo %}<button type="button" class="cat-tab" data-cat-tab="{{ c.slug }}">{{ c.name }}</button>{% endfor %}
         </div>
