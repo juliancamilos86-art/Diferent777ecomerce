@@ -263,3 +263,17 @@ class VitrinaAdmin(admin.ModelAdmin):
         from django.utils.safestring import mark_safe
 
         return mark_safe("".join(str(p) for p in partes)) if partes else "Los looks no tienen foto."
+
+
+# --- Banner: imagen que se revela con el mouse (v21) ---
+from .models import Banner as _BannerV21  # noqa: E402
+
+_banner_admin_v21 = admin.site._registry.get(_BannerV21)
+if _banner_admin_v21 is not None:
+    _clase_v21 = _banner_admin_v21.__class__
+    if _clase_v21.fieldsets:
+        _clase_v21.fieldsets = tuple(_clase_v21.fieldsets) + (
+            ("Efecto al pasar el mouse", {"fields": ("imagen_revelar",)}),
+        )
+    elif _clase_v21.fields and "imagen_revelar" not in _clase_v21.fields:
+        _clase_v21.fields = tuple(_clase_v21.fields) + ("imagen_revelar",)

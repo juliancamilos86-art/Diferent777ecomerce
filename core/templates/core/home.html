@@ -56,9 +56,9 @@
 </section>
 {% endif %}
 
-{% if destacados %}
 {% load catalogo_tags %}{% vitrina_inicio %}
 
+{% if destacados %}
 <!-- Capa 2: fichas de productos a todo el ancho (sin espacios), como la fila del video de referencia -->
 <div class="stack-panel feature-panel">
     <h2 class="visually-hidden">Productos destacados</h2>
@@ -306,6 +306,7 @@
 
 </div><!-- /capa 8 -->
 </div><!-- /home-reveal -->
+{% load banners_tags %}{% banners_revelar %}
 
 <div id="lightbox" class="lightbox" role="dialog" aria-label="Imagen ampliada">
     <button class="lightbox__close" type="button" aria-label="Cerrar">&times;</button>
