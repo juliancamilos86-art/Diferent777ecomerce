@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Acceso bloqueado temporalmente - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="auth-card" data-mode="login">
+        <h1 class="auth-title">Acceso bloqueado temporalmente</h1>
+        <p class="auth-subtitle">Hubo demasiados intentos fallidos para este usuario. Por seguridad, el inicio de sesi&oacute;n queda en pausa durante unos minutos.</p>
+        <div class="auth-alert" role="alert">Vuelve a intentarlo en 15 minutos. Si olvidaste tu contrase&ntilde;a, escr&iacute;benos y te ayudamos.</div>
+        <p class="auth-switch"><a href="{% url 'core:home' %}">Volver a la tienda</a></p>
+    </div>
+</section>
+{% endblock %}

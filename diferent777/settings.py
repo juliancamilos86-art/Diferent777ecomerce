@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     # Terceros
     "cloudinary",
     "cloudinary_storage",
+    "axes",
 
     # Apps propias del proyecto (cada una es un modulo MVC independiente)
     "core",
@@ -86,6 +87,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Debe ir de ultimo (v29, django-axes)
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "diferent777.urls"
@@ -239,3 +242,33 @@ LOGGING = {
         "payments": {"handlers": ["console"], "level": "INFO", "propagate": False},
     },
 }
+
+# --------------------------------------------------------------------------
+# Proteccion contra fuerza bruta (v29, django-axes)
+# Aplica al login de clientes (/cuenta/entrar/) y al del admin (/admin/).
+# Tras AXES_FAILURE_LIMIT intentos fallidos con el mismo usuario, ese usuario
+# queda bloqueado AXES_COOLOFF_MINUTES minutos (respuesta 429). Un login
+# correcto reinicia el contador. Se bloquea por usuario y no por IP: en Render
+# todas las visitas llegan desde el proxy, y bloquear por IP dejaria fuera a
+# todos los clientes a la vez.
+# Desbloquear a mano:  python manage.py axes_reset_username <usuario>
+# Apagarlo en una emergencia: variable de entorno AXES_ENABLED=False en Render.
+# --------------------------------------------------------------------------
+import sys as _sys  # noqa: E402
+from datetime import timedelta as _timedelta  # noqa: E402
+
+_CORRIENDO_PRUEBAS = len(_sys.argv) > 1 and _sys.argv[1] == "test"
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+AXES_ENABLED = env_bool("AXES_ENABLED", not _CORRIENDO_PRUEBAS)
+AXES_FAILURE_LIMIT = int(os.environ.get("AXES_FAILURE_LIMIT", "5"))
+AXES_COOLOFF_TIME = _timedelta(minutes=int(os.environ.get("AXES_COOLOFF_MINUTES", "15")))
+AXES_LOCKOUT_PARAMETERS = ["username"]
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_TEMPLATE = "accounts/bloqueado.html"
+AXES_HTTP_RESPONSE_CODE = 429
+# Aviso de axes que no aplica aqui: se bloquea por usuario a proposito (ver arriba).
+SILENCED_SYSTEM_CHECKS = list(globals().get("SILENCED_SYSTEM_CHECKS", [])) + ["axes.W006"]

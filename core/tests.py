@@ -562,6 +562,52 @@ class ExtrasTests(TestCase):
         self.assertIn("window.d777Estela", (carpeta / "revelar.js").read_text(encoding="utf-8"))
         self.assertIn("window.d777Estela = true", (carpeta / "estela.js").read_text(encoding="utf-8"))
 
+    def test_v29_login_bloquea_tras_cinco_intentos_fallidos(self):
+        from django.contrib.auth import get_user_model
+        from django.test import override_settings
+        from django.urls import reverse
+
+        get_user_model().objects.create_user(username="ana29", password="Clave-segura-29!")
+        url = reverse("accounts:login")
+        with override_settings(AXES_ENABLED=True):
+            for _ in range(4):
+                r = self.client.post(url, {"username": "ana29", "password": "mala"})
+                self.assertEqual(r.status_code, 200)
+            r = self.client.post(url, {"username": "ana29", "password": "mala"})
+            self.assertEqual(r.status_code, 429)
+            r = self.client.post(url, {"username": "ana29", "password": "Clave-segura-29!"})
+            self.assertEqual(r.status_code, 429)
+            self.assertContains(r, "Acceso bloqueado temporalmente", status_code=429)
+            self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_v29_login_correcto_sigue_funcionando_y_otro_usuario_no_se_bloquea(self):
+        from django.contrib.auth import get_user_model
+        from django.test import override_settings
+        from django.urls import reverse
+
+        User = get_user_model()
+        User.objects.create_user(username="ana29b", password="Clave-segura-29!")
+        User.objects.create_user(username="luis29", password="Clave-segura-29!")
+        url = reverse("accounts:login")
+        with override_settings(AXES_ENABLED=True):
+            for _ in range(6):
+                self.client.post(url, {"username": "luis29", "password": "mala"})
+            r = self.client.post(url, {"username": "ana29b", "password": "Clave-segura-29!"})
+            self.assertEqual(r.status_code, 302)
+            self.assertIn("_auth_user_id", self.client.session)
+
+    def test_v29_admin_tambien_queda_protegido(self):
+        from django.contrib.auth import get_user_model
+        from django.test import override_settings
+
+        get_user_model().objects.create_superuser(username="jefe29", email="j@x.co", password="Clave-segura-29!")
+        with override_settings(AXES_ENABLED=True):
+            for _ in range(5):
+                self.client.post("/admin/login/", {"username": "jefe29", "password": "mala"})
+            r = self.client.post("/admin/login/", {"username": "jefe29", "password": "Clave-segura-29!"})
+            self.assertEqual(r.status_code, 429)
+            self.assertNotIn("_auth_user_id", self.client.session)
+
     def test_banner_sin_efecto_no_carga_nada(self):
         from catalog.models import Banner
 
