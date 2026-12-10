@@ -33,3 +33,5 @@ ANALISIS_*.txt
 .env.local
 
 test_v*_tmp.sqlite3
+
+*.sqlite3
