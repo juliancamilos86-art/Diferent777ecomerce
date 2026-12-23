@@ -80,6 +80,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Cabeceras extra: Permissions-Policy y otras (v30)
+    "core.seguridad.CabecerasSeguridadMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -227,7 +229,7 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 7
+    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", 60 * 60 * 24 * 365))  # v30: 1 ano
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
@@ -272,3 +274,17 @@ AXES_LOCKOUT_TEMPLATE = "accounts/bloqueado.html"
 AXES_HTTP_RESPONSE_CODE = 429
 # Aviso de axes que no aplica aqui: se bloquea por usuario a proposito (ver arriba).
 SILENCED_SYSTEM_CHECKS = list(globals().get("SILENCED_SYSTEM_CHECKS", [])) + ["axes.W006"]
+
+# --------------------------------------------------------------------------
+# Ruta del admin (v30)
+# Por defecto sigue siendo /admin/. Para esconderla de los bots, define en
+# Render la variable DJANGO_ADMIN_URL (ej: gestion-d777-8k2q) y el admin pasa
+# a /gestion-d777-8k2q/ ; /admin/ deja de existir (404).
+# Solo letras, numeros, guiones y "_"; si el valor no sirve se usa "admin".
+# --------------------------------------------------------------------------
+import re as _re  # noqa: E402
+
+_ruta_admin = os.environ.get("DJANGO_ADMIN_URL", "").strip().strip("/")
+if not _re.fullmatch(r"[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*", _ruta_admin or ""):
+    _ruta_admin = "admin"
+ADMIN_URL = _ruta_admin + "/"

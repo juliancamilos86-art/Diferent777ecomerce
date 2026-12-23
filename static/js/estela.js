@@ -1,7 +1,7 @@
-/* Diferent 777 - v28: estela del banner como cinta de humo (reemplaza el dibujo de revelar.js).
+/* Diferent 777 - v30: estela del banner como cinta de humo rojo (reemplaza el dibujo de revelar.js).
    Al mover el mouse sobre un banner aparece la otra foto del modelo dentro de una cinta de bordes
-   difuminados y humeantes, recorrida por un filamento de luz que ondula, con brasas que suben y humo
-   que se disipa en la cola. Colores de la tienda (--accent y --accent-hover).
+   difuminados y humeantes, envuelta en un resplandor rojo de dos capas, con brasas rojas que suben
+   y humo que se disipa en la cola. Sin la linea blanca de v28. Colores de la tienda (--accent y --accent-hover).
    Usa los mismos datos que revelar.js (la "Imagen que se revela" del admin). revelar.js sigue cargando:
    si este archivo falla, revelar.js dibuja la estela de antes.
    Rendimiento: la mascara y el resplandor se pintan a baja resolucion (se difuminan al ampliarse),
@@ -23,7 +23,7 @@
     var raiz = getComputedStyle(document.documentElement);
     var acento = (raiz.getPropertyValue("--accent") || "").trim() || "#ff2e4d";
     var claro = (raiz.getPropertyValue("--accent-hover") || "").trim() || "#ff5470";
-    var VIDA = 1500, PASO = 5, MAX_PUNTOS = 480, ESCALA_M = 0.22, ESCALA_H = 0.16;
+    var VIDA = 1400, PASO = 6, MAX_PUNTOS = 300, ESCALA_M = 0.2, ESCALA_H = 0.14;
     var ultimoMouse = -1e9;
 
     function rgb(h) {
@@ -152,8 +152,8 @@
         var capa = document.createElement("canvas"), cctx = capa.getContext("2d");
         var masc = document.createElement("canvas"), mctx = masc.getContext("2d");
         var halo = document.createElement("canvas"), hctx = halo.getContext("2d");
-        var patron = null;
-        try { patron = mctx.createPattern(ruido(), "repeat"); } catch (e) { patron = null; }
+        var patron = null, hpatron = null;
+        try { patron = mctx.createPattern(ruido(), "repeat"); hpatron = hctx.createPattern(ruido(), "repeat"); } catch (e) { patron = null; hpatron = null; }
         var puntos = [], brasas = [], humo = [], cuadro = null, W = 0, H = 0, R = 60, caja = null;
         var suave = null, demoActiva = false, visible = true, rect = null, pendientes = [], cuenta = 0;
 
@@ -164,7 +164,7 @@
             }
             W = lienzo.offsetWidth; H = lienzo.offsetHeight;
             if (!W || !H) return false;
-            var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+            var dpr = 1;
             lienzo.width = capa.width = Math.round(W * dpr);
             lienzo.height = capa.height = Math.round(H * dpr);
             masc.width = Math.max(1, Math.round(W * ESCALA_M)); masc.height = Math.max(1, Math.round(H * ESCALA_M));
@@ -195,8 +195,8 @@
                 if (dist < PASO) return;
                 for (var k = PASO; k < dist; k += PASO) puntos.push({ x: ult.x + dx * k / dist, y: ult.y + dy * k / dist, t: ahora, n: cuenta++ });
                 /* brasas que se desprenden de la cabeza */
-                var cuantas = Math.min(3, Math.floor(dist / 14) + (Math.random() < 0.5 ? 1 : 0));
-                for (var b = 0; b < cuantas && brasas.length < 90; b++) {
+                var cuantas = Math.min(2, Math.floor(dist / 22) + (Math.random() < 0.35 ? 1 : 0));
+                for (var b = 0; b < cuantas && brasas.length < 45; b++) {
                     var ang = Math.random() * 6.2832, rr = Math.random() * R * 0.8;
                     brasas.push({ x: suave.x + Math.cos(ang) * rr, y: suave.y + Math.sin(ang) * rr, vx: (Math.random() - 0.5) * 0.7 + dx * 0.01, vy: -0.3 - Math.random() * 1.1,
                         t: ahora, vida: 700 + Math.random() * 900, r: 0.6 + Math.random() * 1.5, f: Math.random() * 6.28 });
@@ -265,20 +265,32 @@
                 }
 
                 /* 2) resplandor del borde (debajo de la foto) */
-                cinta(hctx, lista, ancho, 30, function (v) { return 0.4 * Math.pow(v, 0.8); }, function (a) { return col(A, a); });
+                cinta(hctx, lista, ancho, 46, function (v) { return 0.3 * Math.pow(v, 0.9); }, function (a) { return col(A, a); });
+                cinta(hctx, lista, ancho, 16, function (v) { return 0.5 * Math.pow(v, 0.7); }, function (a) { return col(C, a); });
+                if (hpatron) {
+                    /* el resplandor tambien humea: el mismo ruido lo deshilacha y se mueve en otra direccion */
+                    hctx.globalCompositeOperation = "destination-out";
+                    var hx = (ahora * 0.012) % 128, hy = (ahora * 0.02) % 128;
+                    hctx.save(); hctx.translate(hx * 3, -hy * 3); hctx.scale(3, 3);
+                    hctx.globalAlpha = 0.5; hctx.fillStyle = hpatron; hctx.fillRect(-256, -256, W / 3 + 768, H / 3 + 768);
+                    hctx.restore();
+                    hctx.globalAlpha = 1; hctx.globalCompositeOperation = "source-over";
+                }
             }
             /* humo de la cola */
             for (var s = 0; s < humo.length; s++) {
                 var hm = humo[s], fh = (ahora - hm.t) / hm.vida;
                 hm.x += hm.vx; hm.y += hm.vy;
                 var rad = hm.r * (0.7 + fh * 1.4), gh = hctx.createRadialGradient(hm.x, hm.y, 0, hm.x, hm.y, rad);
-                var ah = 0.22 * (1 - fh) * Math.min(1, fh * 4);
+                var ah = 0.3 * (1 - fh) * Math.min(1, fh * 4);
                 gh.addColorStop(0, col(A, ah)); gh.addColorStop(0.6, col(A, ah * 0.4)); gh.addColorStop(1, col(A, 0));
                 hctx.fillStyle = gh; hctx.beginPath(); hctx.arc(hm.x, hm.y, rad, 0, 6.2832); hctx.fill();
             }
-            ctx.globalAlpha = 0.85;
+            ctx.globalCompositeOperation = "lighter";
+            ctx.globalAlpha = 0.9;
             ctx.drawImage(halo, 0, 0, W, H);
             ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = "source-over";
 
             if (lista.length) {
                 /* 3) la otra foto dentro de la cinta */
@@ -290,21 +302,6 @@
                 cctx.globalCompositeOperation = "source-over";
                 ctx.drawImage(capa, 0, 0, W, H);
 
-                /* 4) filamento de luz que ondula por dentro de la cinta */
-                ctx.globalCompositeOperation = "lighter";
-                ctx.lineCap = "round"; ctx.lineJoin = "round";
-                var fil = [];
-                for (var f = 0; f < lista.length; f++) {
-                    var a0 = lista[Math.max(0, f - 2)], a1 = lista[Math.min(lista.length - 1, f + 2)];
-                    var tx = a1.x - a0.x, ty = a1.y - a0.y, tl = Math.hypot(tx, ty) || 1;
-                    var off = Math.sin(lista[f].n * 0.07 + ahora * 0.0022) * ancho(lista[f].v) * 0.3;
-                    fil.push({ x: lista[f].x - ty / tl * off, y: lista[f].y + tx / tl * off, v: lista[f].v, n: lista[f].n });
-                }
-                var anchoFil = function (v) { return 0.8 + 2.4 * v; };
-                cinta(ctx, fil, anchoFil, 7, function (v) { return 0.16 * v; }, function (a) { return col(A, a); }, true);
-                cinta(ctx, fil, anchoFil, 2.2, function (v) { return 0.55 * Math.pow(v, 0.9); }, function (a) { return col(C, a); }, true);
-                cinta(ctx, fil, function (v) { return 0.5 + 1.1 * v; }, 0, function (v) { return 0.85 * Math.pow(v, 1.4); }, function (a) { return "rgba(255,240,245," + a.toFixed(3) + ")"; }, true);
-                ctx.globalCompositeOperation = "source-over";
             }
 
             /* 5) brasas que suben y titilan */
@@ -315,9 +312,9 @@
                     br.x += br.vx + Math.sin(ahora * 0.004 + br.f) * 0.25; br.y += br.vy; br.vy *= 0.995;
                     if (fb <= 0) continue;
                     var tit = 0.65 + 0.35 * Math.sin(ahora * 0.02 + br.f * 3);
-                    ctx.globalAlpha = fb * 0.3 * tit; ctx.fillStyle = acento;
+                    ctx.globalAlpha = fb * 0.32 * tit; ctx.fillStyle = acento;
                     ctx.beginPath(); ctx.arc(br.x, br.y, br.r * 3.2, 0, 6.2832); ctx.fill();
-                    ctx.globalAlpha = fb * tit; ctx.fillStyle = fb > 0.55 ? "#fff3f6" : claro;
+                    ctx.globalAlpha = fb * 0.9 * tit; ctx.fillStyle = claro;
                     ctx.beginPath(); ctx.arc(br.x, br.y, br.r * (0.45 + 0.55 * fb), 0, 6.2832); ctx.fill();
                 }
                 ctx.globalAlpha = 1;

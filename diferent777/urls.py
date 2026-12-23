@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.contrib.staticfiles.storage import staticfiles_storage
@@ -21,7 +22,7 @@ urlpatterns = [
     path("favicon.ico", favicon, name="favicon"),
     path("pagos/", include("payments.urls")),
     path("newsletter/", core_views.newsletter_subscribe, name="newsletter_subscribe"),
-    path("admin/", admin.site.urls),
+    path(settings.ADMIN_URL, admin.site.urls),
     path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="sitemap"),
     path("robots.txt", core_views.robots_txt, name="robots_txt"),
     path("", include("core.urls")),

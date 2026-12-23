@@ -608,6 +608,49 @@ class ExtrasTests(TestCase):
             self.assertEqual(r.status_code, 429)
             self.assertNotIn("_auth_user_id", self.client.session)
 
+    def test_v30_registro_rechaza_bots_y_acepta_personas(self):
+        import time
+
+        from django.contrib.auth import get_user_model
+        from django.core import signing
+        from django.urls import reverse
+
+        from accounts.forms import SAL_REGISTRO
+
+        url = reverse("accounts:signup")
+        self.assertContains(self.client.get(url), 'name="form_ts"')
+        base = {"username": "nuevo30", "email": "n30@x.co", "password1": "Clave-Segura-30!", "password2": "Clave-Segura-30!"}
+        vieja = signing.dumps(str(time.time() - 10), salt=SAL_REGISTRO)
+        User = get_user_model()
+        self.client.post(url, dict(base, form_ts=vieja, website="http://spam"))
+        self.assertFalse(User.objects.filter(username="nuevo30").exists())
+        self.client.post(url, dict(base, form_ts=signing.dumps(str(time.time()), salt=SAL_REGISTRO)))
+        self.assertFalse(User.objects.filter(username="nuevo30").exists())
+        self.client.post(url, dict(base, form_ts="falsa"))
+        self.assertFalse(User.objects.filter(username="nuevo30").exists())
+        r = self.client.post(url, dict(base, form_ts=vieja))
+        self.assertEqual(r.status_code, 302)
+        u = User.objects.get(username="nuevo30")
+        self.assertFalse(u.is_staff or u.is_superuser)
+
+    def test_v30_cabeceras_de_seguridad_y_ruta_del_admin(self):
+        from django.conf import settings
+
+        r = self.client.get("/")
+        self.assertIn("camera=()", r["Permissions-Policy"])
+        self.assertEqual(r["X-Permitted-Cross-Domain-Policies"], "none")
+        self.assertTrue(settings.ADMIN_URL.endswith("/"))
+        self.assertIn(self.client.get("/" + settings.ADMIN_URL + "login/").status_code, (200, 302))
+
+    def test_v30_estela_sin_linea_blanca(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        js = (Path(settings.BASE_DIR) / "static" / "js" / "estela.js").read_text(encoding="utf-8")
+        self.assertIn("window.d777Estela = true", js)
+        self.assertNotIn("filamento de luz", js)
+
     def test_banner_sin_efecto_no_carga_nada(self):
         from catalog.models import Banner
 

@@ -15,7 +15,8 @@ def signup(request):
         form = CustomerSignUpForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
+            # v30: con django-axes hay dos backends; se indica cual inicia la sesion
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             messages.success(request, f"Bienvenido, {user.username}. Tu cuenta fue creada.")
             return redirect("core:home")
     else:
