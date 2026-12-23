@@ -127,6 +127,7 @@ DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=600,
+        conn_health_checks=True,  # v31: revisa que la conexion siga viva (Neon cierra las inactivas)
     )
 }
 
@@ -288,3 +289,17 @@ _ruta_admin = os.environ.get("DJANGO_ADMIN_URL", "").strip().strip("/")
 if not _re.fullmatch(r"[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*", _ruta_admin or ""):
     _ruta_admin = "admin"
 ADMIN_URL = _ruta_admin + "/"
+
+# --------------------------------------------------------------------------
+# Rendimiento (v31)
+# Cache en memoria del proceso. Guarda 60 s los datos que salen en todas las
+# paginas (ver core/rendimiento.py). En las pruebas automaticas se apaga.
+# --------------------------------------------------------------------------
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "d777",
+        "OPTIONS": {"MAX_ENTRIES": 2000},
+    }
+}
+CONTEXTO_CACHE_SEGUNDOS = 0 if _CORRIENDO_PRUEBAS else int(os.environ.get("CONTEXTO_CACHE_SEGUNDOS", "60"))

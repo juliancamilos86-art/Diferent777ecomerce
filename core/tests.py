@@ -651,6 +651,36 @@ class ExtrasTests(TestCase):
         self.assertIn("window.d777Estela = true", js)
         self.assertNotIn("filamento de luz", js)
 
+    def test_v31_cache_del_contexto_se_limpia_al_editar(self):
+        from django.core.cache import cache
+        from django.db import connection
+        from django.test import override_settings
+        from django.test.utils import CaptureQueriesContext
+
+        from catalog.models import Category
+
+        cache.clear()
+        with override_settings(CONTEXTO_CACHE_SEGUNDOS=60):
+            with CaptureQueriesContext(connection) as primera:
+                self.client.get("/carrito/")
+            with CaptureQueriesContext(connection) as segunda:
+                r = self.client.get("/carrito/")
+            self.assertLess(len(segunda.captured_queries), len(primera.captured_queries))
+            self.assertIn("nav_categories", r.context)
+            Category.objects.create(name="Categoria v31", slug="categoria-v31")
+            r = self.client.get("/carrito/")
+            self.assertIn("Categoria v31", [c.name for c in r.context["nav_categories"]])
+        cache.clear()
+
+    def test_v31_gunicorn_y_conexiones(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        conf = (Path(settings.BASE_DIR) / "gunicorn.conf.py").read_text(encoding="utf-8")
+        self.assertIn('worker_class = "gthread"', conf)
+        self.assertTrue(settings.DATABASES["default"].get("CONN_HEALTH_CHECKS"))
+
     def test_banner_sin_efecto_no_carga_nada(self):
         from catalog.models import Banner
 

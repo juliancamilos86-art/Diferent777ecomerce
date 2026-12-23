@@ -2,15 +2,20 @@ from django.conf import settings
 from django.utils.text import slugify
 from catalog.models import Category
 from .models import ConfiguracionSitio, PaginaInformativa, MedioPago
+from .rendimiento import conectar_senales, datos_globales
+
+conectar_senales()
 
 LEGAL_SLUGS = ("politica-de-privacidad", "politica-de-cookies", "garantias", "terminos-y-condiciones")
 
 def site_settings(request):
     try:
-        config = ConfiguracionSitio.objects.first()
-        paginas = list(PaginaInformativa.objects.filter(activa=True))
-        categorias_nav = list(Category.objects.all()[:6])
-        medios_pago = list(MedioPago.objects.filter(activo=True))
+        config, paginas, categorias_nav, medios_pago = datos_globales(lambda: (
+            ConfiguracionSitio.objects.first(),
+            list(PaginaInformativa.objects.filter(activa=True)),
+            list(Category.objects.all()[:6]),
+            list(MedioPago.objects.filter(activo=True)),
+        ))
     except Exception:
         config, paginas, categorias_nav, medios_pago = None, [], [], []
         
